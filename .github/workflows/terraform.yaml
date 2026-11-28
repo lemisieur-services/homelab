@@ -188,7 +188,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Report Terraform result on PR
         if: always()
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         env:
           PHASE: ${{ github.event.action == 'closed' && 'apply' || 'plan' }}
           RESULT: ${{ job.status }}
