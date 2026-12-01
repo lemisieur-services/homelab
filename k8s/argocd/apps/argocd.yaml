@@ -32,7 +32,7 @@ spec:
   source:
     repoURL: https://argoproj.github.io/argo-helm
     chart: argo-cd
-    targetRevision: 9.3.7
+    targetRevision: 9.5.11
     helm:
       releaseName: argocd
       values: |

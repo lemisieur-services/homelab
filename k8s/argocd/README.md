@@ -1,7 +1,7 @@
 # Argo CD
 
-The `argocd` Application adopts the existing installation using Helm chart
-9.3.7 (Argo CD v3.2.6). The existing installation was applied as Kubernetes
+The `argocd` Application manages the installation using Helm chart
+9.5.11 (Argo CD v3.3.9). The existing installation was applied as Kubernetes
 manifests; no Helm release was found. Helm is used only to render manifests,
 not to create a Helm release.
 
@@ -35,6 +35,9 @@ separate migration plan. Reassess the chart values, external configuration, and
 diff before each future upgrade.
 
 CRDs use server-side apply to avoid the Kubernetes annotation size limit.
-Client-side apply migration is disabled with `ClientSideApplyMigration=false`,
-the option recognized by the v3.2.6 controller, because its preliminary apply
-can hit the same limit.
+Client-side apply migration remains disabled with `ClientSideApplyMigration=false`
+for the upgrade from v3.2.6 because its preliminary apply can hit the same
+limit. After v3.3.9 is healthy, follow the
+[v3.2 to v3.3 upgrade guide](https://argo-cd.readthedocs.io/en/stable/operator-manual/upgrading/3.2-3.3/)
+and remove that option in a separate change to restore client-side apply
+migration; review the resulting sync for field-manager conflicts.
