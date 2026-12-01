@@ -1,7 +1,7 @@
 # Argo CD
 
 The `argocd` Application manages the installation using Helm chart
-10.2.2 (Argo CD v3.4.6). The existing installation was applied as Kubernetes
+10.11.7 (Argo CD v3.5.7). The existing installation was applied as Kubernetes
 manifests; no Helm release was found. Helm is used only to render manifests,
 not to create a Helm release.
 
@@ -38,8 +38,8 @@ the combined rules before introducing an enforcement plugin or removing the
 old policies. Automatic pruning is disabled, so disabling chart policies
 later will not remove previously created policies automatically.
 
-Dex is pinned to v2.45.1, the chart's default version. Its connector failure
-behavior remains fail-fast via `DEX_CONTINUE_ON_CONNECTOR_FAILURE=false`.
+Dex is pinned to v2.45.1 independently of the chart default. Its connector
+failure behavior remains fail-fast via `DEX_CONTINUE_ON_CONNECTOR_FAILURE=false`.
 
 After a Dex upgrade, check the Dex rollout and test Pocket ID sign-in in a
 fresh browser session; pod readiness alone does not verify SSO. Keep an existing
