@@ -29,10 +29,17 @@ The chart always renders the GPG ConfigMap, so its existing data is preserved
 through `RespectIgnoreDifferences`. The existing Redis secret is also
 required.
 
-Chart-managed network policies remain disabled to preserve the existing
-network policies rather than introducing the chart 10 defaults. Dex is pinned
-to v2.45.1, the chart's default version. Its connector failure behavior remains
-fail-fast via `DEX_CONTINUE_ON_CONNECTOR_FAILURE=false`.
+The chart manages six ingress NetworkPolicies. Seven pre-existing, untracked
+policies remain in the namespace, including the ApplicationSet controller
+policy; Kubernetes combines overlapping policies additively. The cluster uses
+Flannel without an identified NetworkPolicy enforcement plugin, so these
+policies do not currently provide traffic isolation. Validate connectivity and
+the combined rules before introducing an enforcement plugin or removing the
+old policies. Automatic pruning is disabled, so disabling chart policies
+later will not remove previously created policies automatically.
+
+Dex is pinned to v2.45.1, the chart's default version. Its connector failure
+behavior remains fail-fast via `DEX_CONTINUE_ON_CONNECTOR_FAILURE=false`.
 
 After a Dex upgrade, check the Dex rollout and test Pocket ID sign-in in a
 fresh browser session; pod readiness alone does not verify SSO. Keep an existing
