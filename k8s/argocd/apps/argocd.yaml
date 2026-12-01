@@ -32,10 +32,13 @@ spec:
   source:
     repoURL: https://argoproj.github.io/argo-helm
     chart: argo-cd
-    targetRevision: 9.5.11
+    targetRevision: 10.2.2
     helm:
       releaseName: argocd
       values: |
+        global:
+          networkPolicy:
+            create: false
         crds:
           annotations:
             argocd.argoproj.io/sync-options: ServerSideApply=true
