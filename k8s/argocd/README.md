@@ -37,5 +37,6 @@ separate migration plan. Reassess the chart values, external configuration, and
 diff before each future upgrade.
 
 CRDs use server-side apply to avoid the Kubernetes annotation size limit.
-Client-side apply migration is disabled because its preliminary apply can hit
-the same limit.
+Client-side apply migration is disabled with `ClientSideApplyMigration=false`,
+the option recognized by the v3.2.6 controller, because its preliminary apply
+can hit the same limit.

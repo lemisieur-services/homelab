@@ -28,7 +28,7 @@ spec:
       enabled: false
     syncOptions:
       - RespectIgnoreDifferences=true
-      - DisableClientSideApplyMigration=true
+      - ClientSideApplyMigration=false
   source:
     repoURL: https://argoproj.github.io/argo-helm
     chart: argo-cd
