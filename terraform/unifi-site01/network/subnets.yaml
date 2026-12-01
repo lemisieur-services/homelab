@@ -1,0 +1,129 @@
+networks:
+  management:
+    name: management
+    vlan_id: 0
+    subnet: 192.168.1.0/24
+    dhcp_enabled: true
+    dhcp_start: 192.168.1.6
+    dhcp_stop: 192.168.1.254
+    dhcp_guarding: true
+    dhcp_guarding_trusted_servers:
+      - 192.168.1.1
+    dhcp_dns:
+      - 192.168.7.4
+    dhcpd_boot_enabled: false
+    dhcpd_gateway_enabled: false
+    igmp_snooping: false
+    multicast_dns: true
+  iot-untrusted:
+    name: iot-untrusted
+    vlan_id: 3
+    subnet: 192.168.5.0/24
+    dhcp_enabled: true
+    dhcp_start: 192.168.5.6
+    dhcp_stop: 192.168.5.254
+    dhcp_guarding: true
+    dhcp_guarding_trusted_servers:
+      - 192.168.5.1
+    dhcp_dns:
+      - 192.168.7.4
+    dhcpd_boot_enabled: false
+    dhcpd_gateway_enabled: false
+    igmp_snooping: false
+    multicast_dns: true
+  data:
+    name: data
+    vlan_id: 4
+    subnet: 192.168.6.0/24
+    dhcp_enabled: true
+    dhcp_start: 192.168.6.6
+    dhcp_stop: 192.168.6.254
+    dhcp_guarding: true
+    dhcp_guarding_trusted_servers:
+      - 192.168.6.1
+    dhcp_dns:
+      - 192.168.7.4
+    dhcpd_boot_enabled: false
+    dhcpd_gateway_enabled: false
+    igmp_snooping: false
+    multicast_dns: true
+  services:
+    name: services
+    vlan_id: 5
+    subnet: 192.168.7.0/24
+    dhcp_enabled: true
+    dhcp_start: 192.168.7.6
+    dhcp_stop: 192.168.7.240
+    dhcp_guarding: true
+    dhcp_guarding_trusted_servers:
+      - 192.168.7.1
+    dhcp_dns:
+      - 192.168.7.4
+    dhcpd_boot_enabled: false
+    dhcpd_gateway_enabled: false
+    igmp_snooping: false
+    multicast_dns: true
+  proxy:
+    name: proxy
+    vlan_id: 6
+    subnet: 192.168.8.0/24
+    dhcp_enabled: true
+    dhcp_start: 192.168.8.6
+    dhcp_stop: 192.168.8.254
+    dhcp_guarding: true
+    dhcp_guarding_trusted_servers:
+      - 192.168.8.1
+    dhcp_dns:
+      - 192.168.7.4
+    dhcpd_boot_enabled: false
+    dhcpd_gateway_enabled: false
+    igmp_snooping: false
+    multicast_dns: true
+  trusted:
+    name: trusted
+    vlan_id: 7
+    subnet: 192.168.9.0/24
+    dhcp_enabled: true
+    dhcp_start: 192.168.9.6
+    dhcp_stop: 192.168.9.254
+    dhcp_guarding: true
+    dhcp_guarding_trusted_servers:
+      - 192.168.9.1
+    dhcp_dns:
+      - 192.168.7.4
+    dhcpd_boot_enabled: false
+    dhcpd_gateway_enabled: false
+    igmp_snooping: false
+    multicast_dns: true
+  guest:
+    name: guest
+    vlan_id: 8
+    subnet: 192.168.10.0/24
+    dhcp_enabled: true
+    dhcp_start: 192.168.10.6
+    dhcp_stop: 192.168.10.254
+    dhcp_guarding: true
+    dhcp_guarding_trusted_servers:
+      - 192.168.10.1
+    dhcp_dns:
+      - 192.168.7.4
+    dhcpd_boot_enabled: false
+    dhcpd_gateway_enabled: false
+    igmp_snooping: false
+    multicast_dns: true
+  cameras:
+    name: cameras
+    vlan_id: 10
+    subnet: 192.168.3.0/24
+    dhcp_enabled: true
+    dhcp_start: 192.168.3.6
+    dhcp_stop: 192.168.3.254
+    dhcp_guarding: true
+    dhcp_guarding_trusted_servers:
+      - 192.168.3.1
+    dhcp_dns:
+      - 192.168.7.4
+    dhcpd_boot_enabled: false
+    dhcpd_gateway_enabled: false
+    igmp_snooping: false
+    multicast_dns: true

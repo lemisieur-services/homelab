@@ -1,0 +1,30 @@
+zones:
+  internal:
+    name: Internal
+    networks:
+      - management
+  cameras:
+    name: cameras
+    networks:
+      - cameras
+  data:
+    name: data
+    networks:
+      - data
+  proxy:
+    name: proxy
+    networks:
+      - proxy
+  services:
+    name: services
+    networks:
+      - services
+  trusted:
+    name: trusted
+    networks:
+      - trusted
+  untrusted:
+    name: untrusted
+    networks:
+      - guest
+      - iot-untrusted
