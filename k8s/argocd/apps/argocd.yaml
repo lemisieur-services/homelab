@@ -38,7 +38,7 @@ spec:
       values: |
         global:
           networkPolicy:
-            create: false
+            create: true
         crds:
           annotations:
             argocd.argoproj.io/sync-options: ServerSideApply=true
