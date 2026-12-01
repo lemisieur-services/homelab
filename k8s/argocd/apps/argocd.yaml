@@ -31,7 +31,7 @@ spec:
   source:
     repoURL: https://argoproj.github.io/argo-helm
     chart: argo-cd
-    targetRevision: 10.11.7
+    targetRevision: 10.20.2
     helm:
       releaseName: argocd
       values: |
