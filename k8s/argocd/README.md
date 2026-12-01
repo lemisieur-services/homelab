@@ -12,10 +12,27 @@ workload changes. Upgrades can restart workloads and cause an interruption.
 
 The chart manages `argocd-cm`, including the existing Dex configuration. Dex
 references the `client-secret` key in the `argocd-dex-oidc` Kubernetes Secret,
-which must exist with the label `app.kubernetes.io/part-of: argocd` before
-syncing. The secret is not managed by the chart and must be backed up securely.
-Backups of the previous `argocd-cm` contain the client secret and must also be
-treated as sensitive.
+which must exist with the label `app.kubernetes.io/part-of: argocd`. The chart
+does not manage this Secret. Its ExternalSecret reads the `password` field of
+the `argocd-dex-oidc` item in the 1Password `lab-k8s` vault through the
+`onepassword-labk8s` ClusterSecretStore.
+
+Before syncing the ExternalSecret, create that item with the **existing**
+Pocket ID client secret in its password field. Back up the Kubernetes Secret
+securely first; backups of the previous `argocd-cm` also contain the client
+secret and must be treated as sensitive. ESO will adopt the existing Secret
+and overwrite its data with the 1Password value. Keep Kubernetes access and an
+authenticated session available, then check the ExternalSecret is ready and
+test Pocket ID sign-in in a fresh browser session:
+
+```sh
+kubectl -n argocd wait --for=condition=Ready externalsecret/argocd-dex-oidc --timeout=2m
+```
+
+The target uses `creationPolicy: Owner`: deleting or pruning the ExternalSecret
+can also delete the Secret and disrupt sign-in. Restore the Secret from the
+secure backup if rollback is needed. When rotating the credential, coordinate
+the Pocket ID and 1Password updates and verify sign-in after ESO refreshes it.
 
 The existing `argocd-config` Application automatically syncs the
 command-parameter, RBAC, and SSH known-hosts ConfigMaps from `config`, rather
