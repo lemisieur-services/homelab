@@ -28,6 +28,7 @@ spec:
       enabled: false
     syncOptions:
       - RespectIgnoreDifferences=true
+      - DisableClientSideApplyMigration=true
   source:
     repoURL: https://argoproj.github.io/argo-helm
     chart: argo-cd
@@ -35,6 +36,9 @@ spec:
     helm:
       releaseName: argocd
       values: |
+        crds:
+          annotations:
+            argocd.argoproj.io/sync-options: ServerSideApply=true
         configs:
           cm:
             # Keep chart defaults that are absent from the live ConfigMap unset.

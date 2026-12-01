@@ -35,3 +35,7 @@ The existing workload selectors differ from the chart's immutable selectors.
 They are preserved on sync; do not remove the selector ignore rules without a
 separate migration plan. Reassess the chart values, external configuration, and
 diff before each future upgrade.
+
+CRDs use server-side apply to avoid the Kubernetes annotation size limit.
+Client-side apply migration is disabled because its preliminary apply can hit
+the same limit.
