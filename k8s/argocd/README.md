@@ -1,7 +1,7 @@
 # Argo CD
 
 The `argocd` Application manages the installation using Helm chart
-10.11.7 (Argo CD v3.5.7). The existing installation was applied as Kubernetes
+10.20.2 (Argo CD v3.6.3). The existing installation was applied as Kubernetes
 manifests; no Helm release was found. Helm is used only to render manifests,
 not to create a Helm release.
 
