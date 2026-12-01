@@ -30,8 +30,15 @@ through `RespectIgnoreDifferences`. The existing Redis secret is also
 required.
 
 Chart-managed network policies remain disabled to preserve the existing
-network policies rather than introducing the chart 10 defaults. Dex remains
-pinned to v2.43.0 for a separate upgrade and SSO validation.
+network policies rather than introducing the chart 10 defaults. Dex is pinned
+to v2.45.1, the chart's default version. Its connector failure behavior remains
+fail-fast via `DEX_CONTINUE_ON_CONNECTOR_FAILURE=false`.
+
+After a Dex upgrade, check the Dex rollout and test Pocket ID sign-in in a
+fresh browser session; pod readiness alone does not verify SSO. Keep an existing
+authenticated session and Kubernetes access available. If sign-in fails, revert
+the Dex change in Git and allow Argo CD to sync the previous image, then check
+the rollout and sign-in again.
 
 The existing workload selectors differ from the chart's immutable selectors.
 They are preserved on sync; do not remove the selector ignore rules without a
