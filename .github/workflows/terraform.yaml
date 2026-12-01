@@ -100,7 +100,7 @@ jobs:
           op-token: ${{ secrets.OP_TOKEN }}
       - uses: opentofu/setup-opentofu@v2
         with:
-          tofu_version: v1.13.11
+          tofu_version: 1.13.11
           tofu_wrapper: false
       - name: Load credentials from 1Password
         uses: 1password/load-secrets-action@v5
