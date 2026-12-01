@@ -5,19 +5,17 @@ The `argocd` Application adopts the existing installation using Helm chart
 manifests; no Helm release was found. Helm is used only to render manifests,
 not to create a Helm release.
 
-Automatic sync is disabled. Adding the Application does not itself change the
-installation. Before the first manual sync, back up the Argo CD configuration
-and secrets securely and review the complete diff, including CRDs, RBAC,
-services, and workload changes. Chart adoption can restart workloads and cause
-an interruption even though the images are pinned to their current versions.
-Do not sync until the differences are understood and acceptable.
+Automatic sync is enabled without pruning or self-healing. Before changing the
+chart version or configuration, back up the Argo CD configuration and secrets
+securely and review the complete diff, including CRDs, RBAC, services, and
+workload changes. Upgrades can restart workloads and cause an interruption.
 
 The chart manages `argocd-cm`, including the existing Dex configuration. Dex
 references the `client-secret` key in the `argocd-dex-oidc` Kubernetes Secret,
 which must exist with the label `app.kubernetes.io/part-of: argocd` before
 syncing. The secret is not managed by the chart and must be backed up securely.
-Until the Application is synced, the existing `argocd-cm` still contains the
-client secret directly; treat any backups of it as sensitive.
+Backups of the previous `argocd-cm` contain the client secret and must also be
+treated as sensitive.
 
 The existing `argocd-config` Application automatically syncs the
 command-parameter, RBAC, SSH known-hosts, and custom CA ConfigMaps from
