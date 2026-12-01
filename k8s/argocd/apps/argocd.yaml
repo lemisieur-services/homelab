@@ -1,0 +1,102 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: argocd
+  namespace: argocd
+spec:
+  project: default
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      jsonPointers:
+        - /spec/selector
+    - group: apps
+      kind: StatefulSet
+      jsonPointers:
+        - /spec/selector
+    - group: ""
+      kind: ConfigMap
+      name: argocd-gpg-keys-cm
+      namespace: argocd
+      jsonPointers:
+        - /data
+  syncPolicy:
+    automated:
+      enabled: false
+    syncOptions:
+      - RespectIgnoreDifferences=true
+  source:
+    repoURL: https://argoproj.github.io/argo-helm
+    chart: argo-cd
+    targetRevision: 9.3.7
+    helm:
+      releaseName: argocd
+      values: |
+        configs:
+          cm:
+            # Keep chart defaults that are absent from the live ConfigMap unset.
+            application.instanceLabelKey: null
+            application.sync.impersonation.enabled: null
+            exec.enabled: null
+            statusbadge.enabled: null
+            timeout.hard.reconciliation: null
+            timeout.reconciliation: null
+            admin.enabled: "false"
+            url: https://argocd.k8s.lab.lemisieur.com
+            dex.config: |
+              connectors:
+                - type: oidc
+                  id: pocketid
+                  name: lab.lemisieur.com
+                  config:
+                    issuer: https://fed.lab.lemisieur.com
+                    clientID: 6c78a46f-3dc5-49a7-bcde-f7caf3ed58eb
+                    clientSecret: $argocd-dex-oidc:client-secret
+                    redirectURI: https://argocd.k8s.lab.lemisieur.com/api/dex/callback
+                    scopes:
+                      - openid
+                      - profile
+                      - email
+          params:
+            create: false
+          rbac:
+            create: false
+          ssh:
+            create: false
+          tls:
+            create: false
+          secret:
+            createSecret: false
+        notifications:
+          cm:
+            create: false
+          secret:
+            create: false
+        redisSecretInit:
+          enabled: false
+        redis:
+          image:
+            repository: public.ecr.aws/docker/library/redis
+        dex:
+          image:
+            tag: v2.43.0
+          volumes:
+            - name: custom-ca-certs
+              configMap:
+                name: custom-ca-certs
+          volumeMounts:
+            - name: custom-ca-certs
+              mountPath: /etc/ssl/certs/my-root-ca.pem
+              subPath: root-certs.crt
+        server:
+          volumes:
+            - name: custom-ca-certs
+              configMap:
+                name: custom-ca-certs
+          volumeMounts:
+            - name: custom-ca-certs
+              mountPath: /etc/ssl/certs/my-root-ca.pem
+              subPath: root-certs.crt
