@@ -53,10 +53,6 @@ separate migration plan. Reassess the chart values, external configuration, and
 diff before each future upgrade.
 
 CRDs use server-side apply to avoid the Kubernetes annotation size limit.
-Client-side apply migration remains disabled with `ClientSideApplyMigration=false`
-from the upgrade from v3.2.6 because its preliminary apply can hit the same
-limit. Follow the
-[v3.2 to v3.3 upgrade guide](https://argo-cd.readthedocs.io/en/stable/operator-manual/upgrading/3.2-3.3/)
-and remove that option in a separate change after upgrading to restore
-client-side apply migration; review the resulting sync for field-manager
-conflicts.
+Client-side apply migration is enabled by default, following the
+[v3.2 to v3.3 upgrade guide](https://argo-cd.readthedocs.io/en/stable/operator-manual/upgrading/3.2-3.3/).
+Review subsequent CRD syncs for field-manager conflicts.
