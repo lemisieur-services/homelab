@@ -38,8 +38,9 @@ the combined rules before introducing an enforcement plugin or removing the
 old policies. Automatic pruning is disabled, so disabling chart policies
 later will not remove previously created policies automatically.
 
-Dex is pinned to v2.45.1 independently of the chart default. Its connector
-failure behavior remains fail-fast via `DEX_CONTINUE_ON_CONNECTOR_FAILURE=false`.
+Dex uses the image version supplied by the Argo CD chart, so chart upgrades
+may also upgrade Dex. Its connector failure behavior remains fail-fast via
+`DEX_CONTINUE_ON_CONNECTOR_FAILURE=false`.
 
 After a Dex upgrade, check the Dex rollout and test Pocket ID sign-in in a
 fresh browser session; pod readiness alone does not verify SSO. Keep an existing

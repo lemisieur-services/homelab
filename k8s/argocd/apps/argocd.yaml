@@ -87,8 +87,6 @@ spec:
           image:
             repository: public.ecr.aws/docker/library/redis
         dex:
-          image:
-            tag: v2.45.1
           env:
             - name: DEX_CONTINUE_ON_CONNECTOR_FAILURE
               value: "false"
