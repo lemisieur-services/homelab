@@ -18,11 +18,27 @@ Backups of the previous `argocd-cm` contain the client secret and must also be
 treated as sensitive.
 
 The existing `argocd-config` Application automatically syncs the
-command-parameter, RBAC, SSH known-hosts, and custom CA ConfigMaps from
-`config`. These are defined directly rather than using chart defaults, which
-differ from the live settings. The CA certificate and RBAC policy contain an
-email address; this repository is public. After rotating the CA, restart the
-Dex and server pods because their `subPath` mounts do not update in place.
+command-parameter, RBAC, and SSH known-hosts ConfigMaps from `config`, rather
+than using chart defaults, which differ from the live settings. The RBAC policy
+contains an email address; this repository is public.
+
+The custom CA is synced by External Secrets from the `root.crt` attachment
+of the 1Password item `sslcert-rootca` through the `onepassword-labk8s`
+ClusterSecretStore. For the initial migration, apply the ExternalSecret before
+pushing the mount changes, then check that it is ready and its target key exists:
+
+```sh
+kubectl apply -f k8s/argocd/config/root-ca.yaml
+kubectl -n argocd wait --for=condition=Ready externalsecret/custom-ca-certs --timeout=2m
+kubectl -n argocd get secret custom-ca-certs -o go-template='{{if index .data "root-certs.crt"}}CA key present{{else}}CA key missing{{end}}{{"\n"}}'
+```
+
+The `argocd` and `argocd-config` Applications sync independently; a rollout
+before the Secret exists cannot start the replacement pods, and pruning removes
+the old ConfigMap. Keep Kubernetes access and an authenticated session
+available, and verify both rollouts and a fresh sign-in. After rotating the CA,
+restart the Dex and server pods because their `subPath` mounts do not update
+in place.
 
 The TLS and notifications ConfigMaps and secrets remain externally managed.
 The chart always renders the GPG ConfigMap, so its existing data is preserved

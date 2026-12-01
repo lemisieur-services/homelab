@@ -92,8 +92,8 @@ spec:
               value: "false"
           volumes:
             - name: custom-ca-certs
-              configMap:
-                name: custom-ca-certs
+              secret:
+                secretName: custom-ca-certs
           volumeMounts:
             - name: custom-ca-certs
               mountPath: /etc/ssl/certs/my-root-ca.pem
@@ -101,8 +101,8 @@ spec:
         server:
           volumes:
             - name: custom-ca-certs
-              configMap:
-                name: custom-ca-certs
+              secret:
+                secretName: custom-ca-certs
           volumeMounts:
             - name: custom-ca-certs
               mountPath: /etc/ssl/certs/my-root-ca.pem
