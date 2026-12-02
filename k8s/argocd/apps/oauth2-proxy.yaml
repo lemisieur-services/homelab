@@ -21,6 +21,7 @@ spec:
               provider = "oidc"
               oidc_issuer_url = "https://fed.lab.lemisieur.com"
               provider_ca_files = ["/etc/oauth2-proxy/root-ca/root.crt"]
+              insecure_oidc_allow_unverified_email = true
               email_domains = ["*"]
               cookie_secure = true
               cookie_domains = ["k8s.lab.lemisieur.com"]

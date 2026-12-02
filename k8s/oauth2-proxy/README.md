@@ -6,7 +6,8 @@
    `https://oauth.k8s.lab.lemisieur.com/oauth2/callback`. Enable its group
    restriction and assign the groups whose members may access the protected
    applications. Without group restriction, all Pocket ID users can sign in.
-   Users also need a verified email address in Pocket ID.
+   oauth2-proxy accepts unverified email claims; do not rely on the email claim
+   as proof of identity in downstream applications.
 2. Update the existing `oauth2proxy-oauth` item in the 1Password vault used by
    `onepassword-labk8s` with the Pocket ID client ID in `username`, client
    secret in `password`, and a **new** cookie secret in `cookie`. Generate the
