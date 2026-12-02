@@ -23,6 +23,9 @@ spec:
   errors:
     status:
       - "401-403"
+    # Without this, Traefik keeps the 401 status on the proxy's login redirect.
+    statusRewrites:
+      "401": 302
     service:
       namespace: oauth2-proxy
       name: oauth2-proxy
