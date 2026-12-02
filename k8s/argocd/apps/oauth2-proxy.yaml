@@ -15,23 +15,32 @@ spec:
       helm:
         values: |
           config:
-            existingSecret: gh-oauth-secret
+            existingSecret: pocketid-oauth-secret
             configFile: |
               upstreams = [ "static://200" ]
-              provider = "github"
+              provider = "oidc"
+              oidc_issuer_url = "https://fed.lab.lemisieur.com"
+              provider_ca_files = ["/etc/oauth2-proxy/root-ca/root.crt"]
               email_domains = ["*"]
               cookie_secure = true
-              github_org = "lemisieur-services"
               cookie_domains = ["k8s.lab.lemisieur.com"]
               whitelist_domains = [".k8s.lab.lemisieur.com"]
               reverse_proxy = true
               redirect_url = "https://oauth.k8s.lab.lemisieur.com/oauth2/callback"
-              scope = "read:user user:email read:org"
+              scope = "openid profile email"
               pass_access_token = true
               pass_authorization_header = true
               pass_user_headers = true
               set_authorization_header = true
               skip_provider_button = true
+          extraVolumes:
+            - name: root-ca
+              secret:
+                secretName: root-ca
+          extraVolumeMounts:
+            - name: root-ca
+              mountPath: /etc/oauth2-proxy/root-ca
+              readOnly: true
   destination:
     server: https://kubernetes.default.svc
     namespace: oauth2-proxy
