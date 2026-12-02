@@ -59,7 +59,7 @@ spec:
                   name: lab.lemisieur.com
                   config:
                     issuer: https://fed.lab.lemisieur.com
-                    clientID: 6c78a46f-3dc5-49a7-bcde-f7caf3ed58eb
+                    clientID: $argocd-dex-oidc:client-id
                     clientSecret: $argocd-dex-oidc:client-secret
                     redirectURI: https://argocd.k8s.lab.lemisieur.com/api/dex/callback
                     scopes:
