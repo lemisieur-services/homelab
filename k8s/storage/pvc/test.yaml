@@ -9,3 +9,15 @@ spec:
   resources:
     requests:
       storage: 2Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: test-pvc3
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: nas-backup
+  resources:
+    requests:
+      storage: 2Gi
