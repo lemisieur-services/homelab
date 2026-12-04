@@ -13,7 +13,10 @@ spec:
         values: |
           preUpgradeChecker:
             jobEnabled: false
+          defaultBackupStore:
+            backupTarget: "nfs://nas-01.lab.lemisieur.com:/backup_k8s_storage?nfsOptions=vers=4.1"
           defaultSettings:
+            allowRecurringJobWhileVolumeDetached: true
             taintToleration: 'node.kubernetes.io/role=proxy:NoSchedule'
           # Your existing ones (overrides if needed)
           csi:
