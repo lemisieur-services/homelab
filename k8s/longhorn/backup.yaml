@@ -1,0 +1,108 @@
+apiVersion: longhorn.io/v1beta2
+kind: RecurringJob
+metadata:
+  name: daily-nas-backup
+  namespace: longhorn
+spec:
+  cron: "0 2 * * *"
+  task: backup
+  retain: 14
+  concurrency: 2
+  groups: []
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: longhorn-backup-assignment
+  namespace: longhorn
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: longhorn-backup-assignment
+  namespace: longhorn
+rules:
+  - apiGroups: ["longhorn.io"]
+    resources: ["volumes"]
+    verbs: ["get", "list", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: longhorn-backup-assignment
+  namespace: longhorn
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: longhorn-backup-assignment
+subjects:
+  - kind: ServiceAccount
+    name: longhorn-backup-assignment
+    namespace: longhorn
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: longhorn-backup-assignment
+rules:
+  - apiGroups: [""]
+    resources: ["persistentvolumeclaims"]
+    verbs: ["get", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: longhorn-backup-assignment
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: longhorn-backup-assignment
+subjects:
+  - kind: ServiceAccount
+    name: longhorn-backup-assignment
+    namespace: longhorn
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: longhorn-backup-assignment
+  namespace: longhorn
+spec:
+  schedule: "*/10 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 540
+      template:
+        spec:
+          serviceAccountName: longhorn-backup-assignment
+          restartPolicy: Never
+          tolerations:
+            - key: node.kubernetes.io/role
+              operator: Equal
+              value: proxy
+              effect: NoSchedule
+          containers:
+            - name: assign
+              image: alpine/kubectl:1.33.3@sha256:2c59a3f0726c97a9c3b98d8b5321bbaf66694252c32727f1d8f721dba82f3af0
+              command:
+                - /bin/sh
+                - -ec
+                - |
+                  volumes="$(kubectl -n longhorn get volumes.longhorn.io -o 'jsonpath={range .items[*]}{.metadata.name}{"|"}{.status.kubernetesStatus.namespace}{"|"}{.status.kubernetesStatus.pvcName}{"\n"}{end}')"
+                  while IFS='|' read -r volume namespace pvc; do
+                    [ -n "$volume" ] || continue
+                    if [ -n "$namespace" ] && [ -n "$pvc" ]; then
+                      source="$(kubectl -n "$namespace" get pvc "$pvc" --ignore-not-found -o 'jsonpath={.metadata.labels.recurring-job\.longhorn\.io/source}')"
+                      if [ "$source" = enabled ]; then
+                        kubectl -n "$namespace" label pvc "$pvc" recurring-job.longhorn.io/daily-nas-backup=enabled --overwrite
+                        continue
+                      fi
+                    fi
+                    kubectl -n longhorn label volumes.longhorn.io "$volume" recurring-job.longhorn.io/daily-nas-backup=enabled --overwrite
+                  done <<EOF
+                  $volumes
+                  EOF
