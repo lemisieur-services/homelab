@@ -7,7 +7,8 @@ PVC. Before syncing, check the current default backup target: this
 configuration changes it, but does not migrate or delete existing backups.
 The NAS must allow every Longhorn node to mount and write to the export.
 
-The daily job runs at 02:00 in the Kubernetes controller's time zone, retains
+The daily job cron is evaluated in UTC: `0 7 * * *` is 02:00 EST (03:00 EDT;
+adjust it for daylight saving time). It retains
 14 backups per volume, and backs up two volumes concurrently. Longhorn skips
 creating a backup when the volume has not changed. Detached volumes may be
 attached temporarily for their backup. These are crash-consistent snapshots,

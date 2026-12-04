@@ -4,7 +4,7 @@ metadata:
   name: daily-nas-backup
   namespace: longhorn
 spec:
-  cron: "0 2 * * *"
+  cron: "0 7 * * *"
   task: backup
   retain: 14
   concurrency: 2
