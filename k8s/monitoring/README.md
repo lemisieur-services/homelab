@@ -86,6 +86,38 @@ curl -u "$ADMIN_USER:$ADMIN_PASSWORD" http://localhost:3000/api/users
 To bring back the login form temporarily, set
 `grafana.grafana.ini.auth.disable_login_form` to `false`.
 
+## Root CA
+
+The `root-ca` ExternalSecret copies the `root.crt` attachment of the
+1Password item `sslcert-rootca` into the namespace, as in the other
+projects. Every component that makes its own TLS connections mounts it and
+lists its folder in `SSL_CERT_DIR`, so the lab root CA is trusted in
+addition to the image's public CA bundle:
+
+| Component | Mount path | Used for |
+| --- | --- | --- |
+| Grafana | `/etc/grafana/root-ca` | Pocket ID login (also set as `tls_client_ca`), HTTPS datasources, plugins and contact points |
+| Prometheus | `/etc/prometheus/secrets/root-ca` | HTTPS scrape targets |
+| Alertmanager | `/etc/alertmanager/secrets/root-ca` | Notification webhooks |
+| Loki | `/etc/loki/root-ca` | Object storage such as `s3.lab.lemisieur.com` |
+| Alloy | `/etc/alloy/root-ca` | HTTPS endpoints in its pipeline |
+
+A scrape config can also reference the file directly, for example
+`tlsConfig.ca.secret: {name: root-ca, key: root.crt}` in a ServiceMonitor in
+this namespace.
+
+Go reads the CA once at startup. Reloader restarts Grafana, Loki and Alloy
+when the Secret changes; Argo CD ignores the `STAKATER_*` variables it adds.
+Prometheus and Alertmanager are managed by the Prometheus Operator, which
+would undo Reloader's changes. After rotating the CA, delete their pods so
+the StatefulSets recreate them:
+
+```sh
+kubectl -n monitoring delete pod \
+  prometheus-kube-prometheus-stack-prometheus-0 \
+  alertmanager-kube-prometheus-stack-alertmanager-0
+```
+
 ## Talos control-plane metrics
 
 Talos binds the controller manager, scheduler, kube-proxy and etcd metrics

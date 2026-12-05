@@ -49,6 +49,15 @@ spec:
               podMonitorSelectorNilUsesHelmValues: false
               probeSelectorNilUsesHelmValues: false
               scrapeConfigSelectorNilUsesHelmValues: false
+              # Trust the lab root CA for HTTPS scrape targets. The operator mounts
+              # the Secret at /etc/prometheus/secrets/root-ca/.
+              secrets:
+                - root-ca
+              containers:
+                - name: prometheus
+                  env:
+                    - name: SSL_CERT_DIR
+                      value: /etc/ssl/certs:/etc/prometheus/secrets/root-ca
               storageSpec:
                 volumeClaimTemplate:
                   spec:
@@ -61,6 +70,14 @@ spec:
           alertmanager:
             alertmanagerSpec:
               externalUrl: https://alertmanager.k8s.lab.lemisieur.com
+              # Trust the lab root CA for notification webhooks.
+              secrets:
+                - root-ca
+              containers:
+                - name: alertmanager
+                  env:
+                    - name: SSL_CERT_DIR
+                      value: /etc/ssl/certs:/etc/alertmanager/secrets/root-ca
               storage:
                 volumeClaimTemplate:
                   spec:
@@ -90,11 +107,15 @@ spec:
               existingClaim: grafana-data
             podAnnotations:
               secret.reloader.stakater.com/reload: root-ca,grafana-oidc,grafana-admin
+            # The lab root CA, for Pocket ID (tls_client_ca below) and for any
+            # HTTPS datasource, plugin or contact point.
             extraSecretMounts:
               - name: root-ca
                 secretName: root-ca
                 mountPath: /etc/grafana/root-ca
                 readOnly: true
+            env:
+              SSL_CERT_DIR: /etc/ssl/certs:/etc/grafana/root-ca
             additionalDataSources:
               - name: Loki
                 uid: loki

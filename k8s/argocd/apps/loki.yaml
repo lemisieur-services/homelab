@@ -5,6 +5,14 @@ metadata:
   namespace: argocd
 spec:
   project: monitoring
+  # Reloader adds STAKATER_* variables to restart Loki when the root CA changes.
+  ignoreDifferences:
+    - group: apps
+      kind: StatefulSet
+      name: loki
+      namespace: monitoring
+      jqPathExpressions:
+        - '.spec.template.spec.containers[].env[]? | select(.name | startswith("STAKATER_"))'
   sources:
     - repoURL: https://grafana-community.github.io/helm-charts
       chart: loki
@@ -37,6 +45,20 @@ spec:
               delete_request_store: filesystem
           singleBinary:
             replicas: 1
+            # Trust the lab root CA, e.g. for s3.lab.lemisieur.com.
+            podAnnotations:
+              secret.reloader.stakater.com/reload: root-ca
+            extraEnv:
+              - name: SSL_CERT_DIR
+                value: /etc/ssl/certs:/etc/loki/root-ca
+            extraVolumes:
+              - name: root-ca
+                secret:
+                  secretName: root-ca
+            extraVolumeMounts:
+              - name: root-ca
+                mountPath: /etc/loki/root-ca
+                readOnly: true
             # Chunks, index, WAL and compactor state all live under /var/loki on
             # this volume, which Longhorn caps at its size. Loki cannot delete by
             # size, so keep retention_period short enough for the logs to fit.
@@ -70,3 +92,5 @@ spec:
       enabled: true
       prune: true
       selfHeal: true
+    syncOptions:
+      - RespectIgnoreDifferences=true

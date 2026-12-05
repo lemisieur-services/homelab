@@ -5,6 +5,14 @@ metadata:
   namespace: argocd
 spec:
   project: monitoring
+  # Reloader adds STAKATER_* variables to restart Alloy when the root CA changes.
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      name: alloy
+      namespace: monitoring
+      jqPathExpressions:
+        - '.spec.template.spec.containers[].env[]? | select(.name | startswith("STAKATER_"))'
   sources:
     - repoURL: https://grafana.github.io/helm-charts
       chart: alloy
@@ -17,6 +25,13 @@ spec:
           controller:
             type: deployment
             replicas: 1
+            podAnnotations:
+              secret.reloader.stakater.com/reload: root-ca
+            volumes:
+              extra:
+                - name: root-ca
+                  secret:
+                    secretName: root-ca
           rbac:
             rules:
               - apiGroups: [""]
@@ -27,6 +42,15 @@ spec:
                 resources: ["namespaces"]
                 verbs: ["get", "list", "watch"]
           alloy:
+            # Trust the lab root CA for any HTTPS endpoint Alloy talks to.
+            extraEnv:
+              - name: SSL_CERT_DIR
+                value: /etc/ssl/certs:/etc/alloy/root-ca
+            mounts:
+              extra:
+                - name: root-ca
+                  mountPath: /etc/alloy/root-ca
+                  readOnly: true
             configMap:
               content: |
                 discovery.kubernetes "pods" {
@@ -89,3 +113,5 @@ spec:
       enabled: true
       prune: true
       selfHeal: true
+    syncOptions:
+      - RespectIgnoreDifferences=true
