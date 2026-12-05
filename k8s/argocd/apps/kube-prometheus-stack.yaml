@@ -83,10 +83,11 @@ spec:
             # The ReadWriteOnce volume cannot attach to two pods during a rollout.
             deploymentStrategy:
               type: Recreate
+            # Database (users, dashboards, preferences) and plugins on the
+            # grafana-data PVC from k8s/monitoring, which outlives this Application.
             persistence:
               enabled: true
-              storageClassName: local-ssd
-              size: 5Gi
+              existingClaim: grafana-data
             podAnnotations:
               secret.reloader.stakater.com/reload: root-ca,grafana-oidc,grafana-admin
             extraSecretMounts:

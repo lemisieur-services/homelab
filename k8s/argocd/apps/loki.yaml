@@ -37,9 +37,12 @@ spec:
               delete_request_store: filesystem
           singleBinary:
             replicas: 1
+            # Chunks, index, WAL and compactor state all live under /var/loki on
+            # this volume, which Longhorn caps at its size. Loki cannot delete by
+            # size, so keep retention_period short enough for the logs to fit.
             persistence:
               enabled: true
-              size: 20Gi
+              size: 100Gi
               storageClass: local-ssd
           # The memcached caches request several GiB of memory by default.
           chunksCache:

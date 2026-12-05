@@ -120,16 +120,31 @@ node-exporter uses the host network, PID namespace and root filesystem.
 
 ## Storage and retention
 
-| Volume | Size | Retention |
-| --- | --- | --- |
-| Prometheus | 20Gi | 15 days or 18 GB, whichever comes first |
-| Alertmanager | 1Gi | 120 hours of silences and notification state |
-| Grafana | 5Gi | Users, preferences and UI-created dashboards |
-| Loki | 20Gi | 14 days, enforced by the compactor |
+| Volume | PVC | Size | Contents and retention |
+| --- | --- | --- | --- |
+| Loki | `storage-loki-0` | 100Gi | All log data (chunks, index, WAL, compactor state); 14 days |
+| Grafana | `grafana-data` | 5Gi | Database (users, dashboards, preferences, alert state) and plugins |
+| Prometheus | `prometheus-kube-prometheus-stack-prometheus-db-…-0` | 20Gi | 15 days or 18 GB, whichever comes first |
+| Alertmanager | `alertmanager-kube-prometheus-stack-alertmanager-db-…-0` | 1Gi | 120 hours of silences and notification state |
 
-All are on `local-ssd` (Longhorn, two replicas). Its reclaim policy is
-`Retain`, so deleting an Application leaves its volumes behind. Grafana uses
-the `Recreate` strategy, so it is briefly down during upgrades.
+All are on `local-ssd` (Longhorn, two replicas). A Longhorn volume is a
+block device, so its size is a hard limit. The storage class's reclaim
+policy is `Retain`.
+
+**Loki** has no size-based retention: if the logs for 14 days don't fit in
+100Gi, ingestion fails once the volume is full. The default
+`KubePersistentVolumeFillingUp` alerts warn before that. Shorten
+`loki.limits_config.retention_period` if needed. Its PVC comes from the
+StatefulSet's volume claim template, so Argo CD never deletes it. To grow it
+later, edit the PVC (the class allows expansion); the template's size is
+immutable, so changing it in Git requires deleting the StatefulSet with
+`--cascade=orphan` first.
+
+**Grafana** uses `grafana-data`, defined in this folder rather than by the
+chart, with `Prune=false,Delete=false` so it survives both pruning and
+deleting the Application. Its search index (`/var/lib/grafana-search`) is on
+an `emptyDir` and is rebuilt at startup. Grafana uses the `Recreate`
+strategy, so it is briefly down during upgrades.
 
 Dashboards made in the UI live only in Grafana's volume. For dashboards
 managed in Git, create a ConfigMap with the label `grafana_dashboard: "1"`
