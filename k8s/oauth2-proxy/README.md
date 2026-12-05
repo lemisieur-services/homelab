@@ -20,6 +20,9 @@
 Create these prerequisites before syncing the Application. The proxy must be
 able to resolve and reach the issuer for OIDC discovery. Confirm an assigned
 user can sign in and an unassigned user cannot after the rollout. Client
-group restrictions are checked at sign-in; existing proxy sessions may remain
-valid until they expire. Restart the proxy pods after changing credentials or
+group restrictions are checked at sign-in. Proxy sessions expire after 15
+minutes, independently of Pocket ID sessions; on the next request, users return
+to Pocket ID, where an active login can authorize them again without a new
+sign-in. Pocket ID logout or group changes do not immediately invalidate an
+existing proxy session. Restart the proxy pods after changing credentials or
 the CA, since they are loaded at startup.
