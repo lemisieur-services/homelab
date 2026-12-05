@@ -1,0 +1,166 @@
+# Monitoring
+
+Three Argo CD Applications in the `monitoring` AppProject deploy to the
+`monitoring` namespace:
+
+| Application | Chart | What it runs |
+| --- | --- | --- |
+| `kube-prometheus-stack` | prometheus-community `kube-prometheus-stack` | Prometheus Operator, Prometheus, Alertmanager, Grafana, kube-state-metrics, node-exporter, default dashboards and alert rules |
+| `loki` | grafana-community `loki` | Loki in monolithic mode, storing logs on a Longhorn volume |
+| `alloy` | grafana `alloy` | One Alloy replica that ships every pod's logs and the Kubernetes events to Loki |
+
+This folder holds the namespace, the ExternalSecrets and the Traefik routes,
+and is synced by the `kube-prometheus-stack` Application.
+
+| URL | Authentication |
+| --- | --- |
+| `https://grafana.k8s.lab.lemisieur.com` | Grafana's own Pocket ID (OIDC) login |
+| `https://prometheus.k8s.lab.lemisieur.com` | `oauth2-signin` middleware |
+| `https://alertmanager.k8s.lab.lemisieur.com` | `oauth2-signin` middleware |
+
+## Prerequisites
+
+1. In Pocket ID, create an OIDC client for Grafana:
+   - Callback URL: `https://grafana.k8s.lab.lemisieur.com/login/generic_oauth`
+   - PKCE enabled (Grafana sends a PKCE challenge).
+   - Optionally restrict the client's allowed user groups. Every user
+     the client lets in gets at least the Viewer role.
+2. In Pocket ID, create the groups that map to Grafana roles. The **group
+   name** (not the display name) is what appears in the `groups` claim:
+   - `grafana_admins`: Grafana server admin and organisation Admin
+   - `grafana_editors`: Editor
+   - anyone else: Viewer
+
+   The role is re-evaluated at every login, so changes in Pocket ID apply the
+   next time the user signs in.
+3. In the 1Password `lab-k8s` vault, which the `onepassword-labk8s`
+   ClusterSecretStore reads, create:
+   - `grafana-oauth`: the Pocket ID client ID in `username` and the client
+     secret in `password`.
+   - `grafana-admin`: a local admin user name in `username` and a long
+     random password in `password`. The login form is hidden, so this
+     account is a break-glass for the HTTP API only (see below).
+
+   The existing `sslcert-rootca` item supplies the root CA that Grafana uses
+   to trust `https://fed.lab.lemisieur.com`.
+4. DNS and TLS are already covered by the `*.k8s.lab.lemisieur.com` wildcard
+   record and the `k8s-lab-lemisieur-com` certificate.
+5. The `argocd-config` Application creates the `monitoring` AppProject from
+   `k8s/argocd/projects`. If the Applications in `k8s/argocd/apps` are not
+   registered automatically, apply `kube-prometheus-stack.yaml` first (it
+   creates the namespace and the Prometheus Operator CRDs), then `loki.yaml`
+   and `alloy.yaml`. Until the namespace exists, the other two retry their
+   syncs.
+
+## Verification
+
+```sh
+kubectl -n monitoring get externalsecret,pvc,pods
+kubectl -n argocd get applications kube-prometheus-stack loki alloy
+```
+
+All three ExternalSecrets should be `SecretSynced`. Then sign in to Grafana
+in a private window through **Sign in with Pocket ID**, and check:
+
+- **Dashboards > Kubernetes / Compute Resources / Cluster** shows data.
+- **Explore > Loki** with `{namespace="monitoring"}` returns log lines.
+- **Status > Target health** in Prometheus has no unexpected down targets.
+
+If the login fails, check the Grafana log with
+`kubectl -n monitoring logs deploy/kube-prometheus-stack-grafana -c grafana`.
+`x509: certificate signed by unknown authority` means the root CA does not
+validate the Pocket ID certificate. `invalid_client` means the client ID or
+secret is wrong. Reloader restarts Grafana when `root-ca`, `grafana-oidc` or
+`grafana-admin` change.
+
+### Break-glass access
+
+The local admin can still use the HTTP API with basic authentication, for
+example to promote a user if nobody is in `grafana_admins`:
+
+```sh
+kubectl -n monitoring port-forward svc/kube-prometheus-stack-grafana 3000:80
+curl -u "$ADMIN_USER:$ADMIN_PASSWORD" http://localhost:3000/api/users
+```
+
+To bring back the login form temporarily, set
+`grafana.grafana.ini.auth.disable_login_form` to `false`.
+
+## Talos control-plane metrics
+
+Talos binds the controller manager, scheduler, kube-proxy and etcd metrics
+endpoints to localhost, so their scraping is disabled in
+`kube-prometheus-stack` to avoid permanently failing targets and alerts.
+To monitor them, patch every control-plane node so they listen on the node
+address. This exposes unauthenticated etcd and kube-proxy metrics on the
+node network:
+
+```yaml
+cluster:
+  controllerManager:
+    extraArgs:
+      bind-address: 0.0.0.0
+  scheduler:
+    extraArgs:
+      bind-address: 0.0.0.0
+  proxy:
+    extraArgs:
+      metrics-bind-address: 0.0.0.0:10249
+  etcd:
+    extraArgs:
+      listen-metrics-urls: http://0.0.0.0:2381
+```
+
+Then set `kubeControllerManager`, `kubeScheduler`, `kubeProxy` and `kubeEtcd`
+back to `enabled: true` in `k8s/argocd/apps/kube-prometheus-stack.yaml`.
+The chart's etcd defaults already match the plain-HTTP listener on port 2381.
+
+The namespace enforces the `privileged` Pod Security level because
+node-exporter uses the host network, PID namespace and root filesystem.
+
+## Storage and retention
+
+| Volume | Size | Retention |
+| --- | --- | --- |
+| Prometheus | 20Gi | 15 days or 18 GB, whichever comes first |
+| Alertmanager | 1Gi | 120 hours of silences and notification state |
+| Grafana | 5Gi | Users, preferences and UI-created dashboards |
+| Loki | 20Gi | 14 days, enforced by the compactor |
+
+All are on `local-ssd` (Longhorn, two replicas). Its reclaim policy is
+`Retain`, so deleting an Application leaves its volumes behind. Grafana uses
+the `Recreate` strategy, so it is briefly down during upgrades.
+
+Dashboards made in the UI live only in Grafana's volume. For dashboards
+managed in Git, create a ConfigMap with the label `grafana_dashboard: "1"`
+containing the dashboard JSON. The Grafana sidecar loads it.
+
+## Alerts
+
+Alertmanager has no receivers configured yet, so firing alerts are visible
+only in the Alertmanager and Grafana UIs. Add a receiver, for example ntfy,
+email or a webhook, under `alertmanager.config` in the Application values,
+and keep its credentials in 1Password.
+
+## Adding scrape targets
+
+Prometheus selects every ServiceMonitor, PodMonitor, Probe, ScrapeConfig and
+PrometheusRule in the cluster, regardless of labels. For example, Longhorn,
+Traefik and Argo CD can expose metrics by enabling their charts'
+ServiceMonitor options.
+
+## Logs
+
+Alloy reads logs through the Kubernetes API (`pods/log`), so it needs no host
+mounts. It labels streams with `namespace`, `pod`, `container`, `node` and
+`app`. Kubernetes events are stored in the stream with
+`job="loki.source.kubernetes_events"`. Talos system service logs are not
+collected.
+
+To move Loki's chunks to Garage, create a bucket and a key in the Garage
+Application, provide the credentials through an ExternalSecret, and switch
+`loki.storage.type` to `s3` with the endpoint
+`http://garage.garage.svc.cluster.local:3900`, region `garage` and
+`s3ForcePathStyle: true`. Add a schema entry with a future `from` date that
+uses `object_store: s3`. The existing filesystem data remains readable until
+it ages out.

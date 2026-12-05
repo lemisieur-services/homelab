@@ -1,0 +1,61 @@
+# Grafana authenticates with Pocket ID itself.
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: grafana
+  namespace: monitoring
+spec:
+  entryPoints:
+    - websecure
+  tls:
+    secretName: k8s-lab-lemisieur-com
+  routes:
+    - match: Host(`grafana.k8s.lab.lemisieur.com`)
+      kind: Rule
+      priority: 10
+      services:
+        - name: kube-prometheus-stack-grafana
+          port: 80
+---
+# Prometheus and Alertmanager have no authentication of their own.
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: prometheus
+  namespace: monitoring
+spec:
+  entryPoints:
+    - websecure
+  tls:
+    secretName: k8s-lab-lemisieur-com
+  routes:
+    - match: Host(`prometheus.k8s.lab.lemisieur.com`)
+      kind: Rule
+      priority: 10
+      middlewares:
+        - name: oauth2-signin
+          namespace: oauth2-proxy
+      services:
+        - name: kube-prometheus-stack-prometheus
+          port: 9090
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: alertmanager
+  namespace: monitoring
+spec:
+  entryPoints:
+    - websecure
+  tls:
+    secretName: k8s-lab-lemisieur-com
+  routes:
+    - match: Host(`alertmanager.k8s.lab.lemisieur.com`)
+      kind: Rule
+      priority: 10
+      middlewares:
+        - name: oauth2-signin
+          namespace: oauth2-proxy
+      services:
+        - name: kube-prometheus-stack-alertmanager
+          port: 9093

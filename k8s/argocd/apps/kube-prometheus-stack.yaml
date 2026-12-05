@@ -1,0 +1,147 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kube-prometheus-stack
+  namespace: argocd
+spec:
+  project: monitoring
+  # Reloader adds STAKATER_* variables to restart Grafana on Secret changes.
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      name: kube-prometheus-stack-grafana
+      namespace: monitoring
+      jqPathExpressions:
+        - '.spec.template.spec.containers[].env[]? | select(.name | startswith("STAKATER_"))'
+  sources:
+    - repoURL: https://prometheus-community.github.io/helm-charts
+      chart: kube-prometheus-stack
+      targetRevision: 94.5.0
+      helm:
+        releaseName: kube-prometheus-stack
+        values: |
+          crds:
+            enabled: true
+          # Without the admission webhooks, PrometheusRule syntax is not
+          # validated at apply time; check the operator logs after changes.
+          prometheusOperator:
+            admissionWebhooks:
+              enabled: false
+            tls:
+              enabled: false
+          # Talos binds these components' metrics to localhost; see the README.
+          kubeControllerManager:
+            enabled: false
+          kubeScheduler:
+            enabled: false
+          kubeEtcd:
+            enabled: false
+          kubeProxy:
+            enabled: false
+          prometheus:
+            prometheusSpec:
+              externalUrl: https://prometheus.k8s.lab.lemisieur.com
+              retention: 15d
+              retentionSize: 18GB
+              # Pick up ServiceMonitors, PodMonitors and rules from every namespace.
+              ruleSelectorNilUsesHelmValues: false
+              serviceMonitorSelectorNilUsesHelmValues: false
+              podMonitorSelectorNilUsesHelmValues: false
+              probeSelectorNilUsesHelmValues: false
+              scrapeConfigSelectorNilUsesHelmValues: false
+              storageSpec:
+                volumeClaimTemplate:
+                  spec:
+                    storageClassName: local-ssd
+                    accessModes:
+                      - ReadWriteOnce
+                    resources:
+                      requests:
+                        storage: 20Gi
+          alertmanager:
+            alertmanagerSpec:
+              externalUrl: https://alertmanager.k8s.lab.lemisieur.com
+              storage:
+                volumeClaimTemplate:
+                  spec:
+                    storageClassName: local-ssd
+                    accessModes:
+                      - ReadWriteOnce
+                    resources:
+                      requests:
+                        storage: 1Gi
+          grafana:
+            testFramework:
+              enabled: false
+            # Break-glass local admin; the login form is hidden in favour of Pocket ID.
+            admin:
+              existingSecret: grafana-admin
+              userKey: admin-user
+              passwordKey: admin-password
+            # GF_AUTH_GENERIC_OAUTH_CLIENT_ID and _CLIENT_SECRET.
+            envFromSecret: grafana-oidc
+            # The ReadWriteOnce volume cannot attach to two pods during a rollout.
+            deploymentStrategy:
+              type: Recreate
+            persistence:
+              enabled: true
+              storageClassName: local-ssd
+              size: 5Gi
+            podAnnotations:
+              secret.reloader.stakater.com/reload: root-ca,grafana-oidc,grafana-admin
+            extraSecretMounts:
+              - name: root-ca
+                secretName: root-ca
+                mountPath: /etc/grafana/root-ca
+                readOnly: true
+            additionalDataSources:
+              - name: Loki
+                uid: loki
+                type: loki
+                access: proxy
+                url: http://loki.monitoring.svc.cluster.local:3100
+            grafana.ini:
+              server:
+                root_url: https://grafana.k8s.lab.lemisieur.com
+              auth:
+                disable_login_form: true
+                oauth_allow_insecure_email_lookup: false
+              auth.generic_oauth:
+                enabled: true
+                name: Pocket ID
+                icon: signin
+                allow_sign_up: true
+                auto_login: false
+                scopes: openid email profile groups
+                auth_url: https://fed.lab.lemisieur.com/authorize
+                token_url: https://fed.lab.lemisieur.com/api/oidc/token
+                api_url: https://fed.lab.lemisieur.com/api/oidc/userinfo
+                use_pkce: true
+                use_refresh_token: true
+                login_attribute_path: preferred_username
+                name_attribute_path: name
+                email_attribute_path: email
+                groups_attribute_path: groups
+                allow_assign_grafana_admin: true
+                # Pocket ID group names, not display names. Everyone else allowed
+                # by the Pocket ID client gets Viewer.
+                role_attribute_path: "contains(groups[*], 'grafana_admins') && 'GrafanaAdmin' || contains(groups[*], 'grafana_editors') && 'Editor' || 'Viewer'"
+                tls_client_ca: /etc/grafana/root-ca/root.crt
+    - repoURL: https://github.com/lemisieur-services/homelab.git
+      targetRevision: main
+      path: k8s/traefik/certs
+    - repoURL: https://github.com/lemisieur-services/homelab.git
+      targetRevision: main
+      path: k8s/monitoring
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      enabled: true
+      prune: true
+      selfHeal: true
+    syncOptions:
+      # The Prometheus Operator CRDs exceed the client-side apply annotation limit.
+      - ServerSideApply=true
+      - RespectIgnoreDifferences=true
