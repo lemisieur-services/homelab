@@ -5,6 +5,13 @@ metadata:
   namespace: argocd
 spec:
   project: default
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      name: uptimekuma-uptime-kuma
+      namespace: uptimekuma
+      jqPathExpressions:
+        - '.spec.template.spec.containers[].env[]? | select(.name == "STAKATER_ROOT_CA_SECRET")'
   sources:
     - repoURL: https://github.com/lemisieur-services/homelab.git
       targetRevision: main
@@ -16,6 +23,19 @@ spec:
         values: |
           volume:
             storageClassName: local-ssd
+          podAnnotations:
+            secret.reloader.stakater.com/reload: root-ca
+          podEnv:
+            - name: NODE_EXTRA_CA_CERTS
+              value: /etc/uptime-kuma/root-ca/root.crt
+          additionalVolumes:
+            - name: root-ca
+              secret:
+                secretName: root-ca
+          additionalVolumeMounts:
+            - name: root-ca
+              mountPath: /etc/uptime-kuma/root-ca
+              readOnly: true
           tolerations:
             - key: node.kubernetes.io/role
               operator: Equal
@@ -37,3 +57,4 @@ spec:
       allowEmpty: true
     syncOptions:
       - CreateNamespace=true
+      - RespectIgnoreDifferences=true
