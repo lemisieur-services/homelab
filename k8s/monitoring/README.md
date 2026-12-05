@@ -180,7 +180,19 @@ strategy, so it is briefly down during upgrades.
 
 Dashboards made in the UI live only in Grafana's volume. For dashboards
 managed in Git, create a ConfigMap with the label `grafana_dashboard: "1"`
-containing the dashboard JSON. The Grafana sidecar loads it.
+containing the dashboard JSON. The Grafana sidecar loads it. The initial
+Git-managed dashboards are:
+
+| Dashboard | Contents |
+| --- | --- |
+| `Homelab / Kubernetes` | Ready nodes, running pods, CPU and memory by namespace, and container restarts |
+| `Homelab / Logs` | Loki log rate, filtered container logs, and Kubernetes events |
+| `Homelab / Persistent Volumes` | PVC usage, used space, and available space |
+| `Homelab / Traefik` | Request rates, errors, latency, and busiest services |
+| `Homelab / Longhorn` | Volume health, disk usage, actual volume size per replica, throughput, and IOPS |
+
+The metrics dashboards use the Prometheus datasource provisioned by
+`kube-prometheus-stack`; the logs dashboard uses the Loki datasource.
 
 ## Alerts
 
@@ -192,9 +204,15 @@ and keep its credentials in 1Password.
 ## Adding scrape targets
 
 Prometheus selects every ServiceMonitor, PodMonitor, Probe, ScrapeConfig and
-PrometheusRule in the cluster, regardless of labels. For example, Longhorn,
-Traefik and Argo CD can expose metrics by enabling their charts'
-ServiceMonitor options.
+PrometheusRule in the cluster, regardless of labels. The ServiceMonitors in
+this folder select Traefik's internal metrics service and Longhorn's manager
+service across namespaces. Traefik's metrics service is enabled in its
+Application; Longhorn already exposes its manager metrics. Keeping these
+ServiceMonitors in the monitoring Application avoids making Traefik or
+Longhorn depend on the Prometheus Operator CRDs during their own syncs.
+Check **Status > Target health** in Prometheus for both targets after sync.
+Other applications, such as Argo CD, can expose metrics by enabling their
+charts' ServiceMonitor options.
 
 ## Logs
 

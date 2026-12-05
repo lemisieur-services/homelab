@@ -1,0 +1,80 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboard-logs
+  namespace: monitoring
+  labels:
+    grafana_dashboard: "1"
+data:
+  logs.json: |
+    {
+      "annotations": {"list": []},
+      "editable": false,
+      "graphTooltip": 1,
+      "id": null,
+      "panels": [
+        {
+          "datasource": {"type": "loki", "uid": "loki"},
+          "fieldConfig": {"defaults": {"unit": "short"}, "overrides": []},
+          "gridPos": {"h": 7, "w": 24, "x": 0, "y": 0},
+          "id": 1,
+          "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi", "sort": "desc"}},
+          "targets": [{"expr": "sum by (namespace) (rate({namespace=~\"$namespace\"}[5m]))", "legendFormat": "{{namespace}}", "queryType": "range", "refId": "A"}],
+          "title": "Log entries per second by namespace",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {"type": "loki", "uid": "loki"},
+          "gridPos": {"h": 13, "w": 24, "x": 0, "y": 7},
+          "id": 2,
+          "options": {"dedupStrategy": "none", "enableLogDetails": true, "prettifyLogMessage": false, "showCommonLabels": false, "showLabels": true, "showTime": true, "sortOrder": "Descending", "wrapLogMessage": true},
+          "targets": [{"expr": "{namespace=~\"$namespace\", app=~\"$app\"}", "queryType": "range", "refId": "A"}],
+          "title": "Container logs",
+          "type": "logs"
+        },
+        {
+          "datasource": {"type": "loki", "uid": "loki"},
+          "gridPos": {"h": 10, "w": 24, "x": 0, "y": 20},
+          "id": 3,
+          "options": {"dedupStrategy": "none", "enableLogDetails": true, "prettifyLogMessage": false, "showCommonLabels": false, "showLabels": true, "showTime": true, "sortOrder": "Descending", "wrapLogMessage": true},
+          "targets": [{"expr": "{job=\"loki.source.kubernetes_events\"}", "queryType": "range", "refId": "A"}],
+          "title": "Kubernetes events",
+          "type": "logs"
+        }
+      ],
+      "schemaVersion": 39,
+      "tags": ["homelab", "logs", "loki"],
+      "templating": {
+        "list": [
+          {
+            "current": {"selected": true, "text": ["All"], "value": ["$__all"]},
+            "datasource": {"type": "loki", "uid": "loki"},
+            "definition": "label_values(namespace)",
+            "includeAll": true,
+            "multi": true,
+            "name": "namespace",
+            "query": "label_values(namespace)",
+            "refresh": 1,
+            "sort": 1,
+            "type": "query"
+          },
+          {
+            "current": {"selected": true, "text": ["All"], "value": ["$__all"]},
+            "datasource": {"type": "loki", "uid": "loki"},
+            "definition": "label_values({namespace=~\"$namespace\"}, app)",
+            "includeAll": true,
+            "multi": true,
+            "name": "app",
+            "query": "label_values({namespace=~\"$namespace\"}, app)",
+            "refresh": 1,
+            "sort": 1,
+            "type": "query"
+          }
+        ]
+      },
+      "time": {"from": "now-6h", "to": "now"},
+      "timezone": "browser",
+      "title": "Homelab / Logs",
+      "uid": "homelab-logs",
+      "version": 1
+    }
