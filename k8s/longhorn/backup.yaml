@@ -87,7 +87,7 @@ spec:
               effect: NoSchedule
           containers:
             - name: assign
-              image: alpine/kubectl:1.33.3@sha256:2c59a3f0726c97a9c3b98d8b5321bbaf66694252c32727f1d8f721dba82f3af0
+              image: alpine/kubectl:1.37.3@sha256:266a17d072fcee990846c7058d5c4857c73c3f6aec1f33a12036aea2b597e0df
               command:
                 - /bin/sh
                 - -ec
