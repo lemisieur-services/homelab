@@ -24,6 +24,7 @@ spec:
               insecure_oidc_allow_unverified_email = true
               email_domains = ["*"]
               cookie_secure = true
+              cookie_expire = "15m"
               cookie_domains = ["k8s.lab.lemisieur.com"]
               whitelist_domains = [".k8s.lab.lemisieur.com"]
               reverse_proxy = true
