@@ -168,6 +168,24 @@ data:
             description: pbs.lab.lemisieur.com
             icon: si-proxmox-#E57000
     - monitoring:
+        - grafana:
+            href: https://grafana.k8s.lab.lemisieur.com
+            description: grafana.k8s.lab.lemisieur.com
+            icon: si-grafana-#F46800
+            namespace: monitoring
+            app: grafana
+        - prometheus:
+            href: https://prometheus.k8s.lab.lemisieur.com
+            description: prometheus.k8s.lab.lemisieur.com
+            icon: si-prometheus-#E6522C
+            namespace: monitoring
+            app: prometheus
+        - alertmanager:
+            href: https://alertmanager.k8s.lab.lemisieur.com
+            description: alertmanager.k8s.lab.lemisieur.com
+            icon: si-prometheus-#E6522C
+            namespace: monitoring
+            app: alertmanager
         - uptimekuma:
             href: https://uptimekuma.k8s.lab.lemisieur.com
             description: uptimekuma.k8s.lab.lemisieur.com

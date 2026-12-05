@@ -1,0 +1,117 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: alloy
+  namespace: argocd
+spec:
+  project: monitoring
+  # Reloader adds STAKATER_* variables to restart Alloy when the root CA changes.
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      name: alloy
+      namespace: monitoring
+      jqPathExpressions:
+        - '.spec.template.spec.containers[].env[]? | select(.name | startswith("STAKATER_"))'
+  sources:
+    - repoURL: https://grafana.github.io/helm-charts
+      chart: alloy
+      targetRevision: 1.16.0
+      helm:
+        releaseName: alloy
+        values: |
+          # A single replica tails every pod's logs and the cluster events through
+          # the Kubernetes API, so it needs no host mounts.
+          controller:
+            type: deployment
+            replicas: 1
+            podAnnotations:
+              secret.reloader.stakater.com/reload: root-ca
+            volumes:
+              extra:
+                - name: root-ca
+                  secret:
+                    secretName: root-ca
+          rbac:
+            rules:
+              - apiGroups: [""]
+                resources: ["pods", "pods/log", "events"]
+                verbs: ["get", "list", "watch"]
+            clusterRules:
+              - apiGroups: [""]
+                resources: ["namespaces"]
+                verbs: ["get", "list", "watch"]
+          alloy:
+            # Trust the lab root CA for any HTTPS endpoint Alloy talks to.
+            extraEnv:
+              - name: SSL_CERT_DIR
+                value: /etc/ssl/certs:/etc/alloy/root-ca
+            mounts:
+              extra:
+                - name: root-ca
+                  mountPath: /etc/alloy/root-ca
+                  readOnly: true
+            configMap:
+              content: |
+                discovery.kubernetes "pods" {
+                  role = "pod"
+                }
+
+                discovery.relabel "pods" {
+                  targets = discovery.kubernetes.pods.targets
+
+                  rule {
+                    source_labels = ["__meta_kubernetes_namespace"]
+                    target_label  = "namespace"
+                  }
+                  rule {
+                    source_labels = ["__meta_kubernetes_pod_name"]
+                    target_label  = "pod"
+                  }
+                  rule {
+                    source_labels = ["__meta_kubernetes_pod_container_name"]
+                    target_label  = "container"
+                  }
+                  rule {
+                    source_labels = ["__meta_kubernetes_pod_node_name"]
+                    target_label  = "node"
+                  }
+                  // First non-empty of the app.kubernetes.io/name label, the app label
+                  // and the controller name.
+                  rule {
+                    source_labels = [
+                      "__meta_kubernetes_pod_label_app_kubernetes_io_name",
+                      "__meta_kubernetes_pod_label_app",
+                      "__meta_kubernetes_pod_controller_name",
+                    ]
+                    separator     = ";"
+                    regex         = "^;*([^;]+).*$"
+                    target_label  = "app"
+                  }
+                }
+
+                loki.source.kubernetes "pods" {
+                  targets    = discovery.relabel.pods.output
+                  forward_to = [loki.write.default.receiver]
+                }
+
+                loki.source.kubernetes_events "events" {
+                  log_format = "logfmt"
+                  forward_to = [loki.write.default.receiver]
+                }
+
+                loki.write "default" {
+                  endpoint {
+                    url = "http://loki.monitoring.svc.cluster.local:3100/loki/api/v1/push"
+                  }
+                }
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      enabled: true
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - RespectIgnoreDifferences=true

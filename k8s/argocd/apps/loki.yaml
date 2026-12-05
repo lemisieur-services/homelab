@@ -1,0 +1,96 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: loki
+  namespace: argocd
+spec:
+  project: monitoring
+  # Reloader adds STAKATER_* variables to restart Loki when the root CA changes.
+  ignoreDifferences:
+    - group: apps
+      kind: StatefulSet
+      name: loki
+      namespace: monitoring
+      jqPathExpressions:
+        - '.spec.template.spec.containers[].env[]? | select(.name | startswith("STAKATER_"))'
+  sources:
+    - repoURL: https://grafana-community.github.io/helm-charts
+      chart: loki
+      targetRevision: 21.6.6
+      helm:
+        releaseName: loki
+        values: |
+          # One Loki process with logs on a Longhorn volume. See k8s/monitoring/README.md
+          # for moving chunks to Garage S3.
+          deploymentMode: Monolithic
+          loki:
+            auth_enabled: false
+            commonConfig:
+              replication_factor: 1
+            storage:
+              type: filesystem
+            schemaConfig:
+              configs:
+                - from: "2026-01-01"
+                  store: tsdb
+                  object_store: filesystem
+                  schema: v13
+                  index:
+                    prefix: index_
+                    period: 24h
+            limits_config:
+              retention_period: 14d
+            compactor:
+              retention_enabled: true
+              delete_request_store: filesystem
+          singleBinary:
+            replicas: 1
+            # Trust the lab root CA, e.g. for s3.lab.lemisieur.com.
+            podAnnotations:
+              secret.reloader.stakater.com/reload: root-ca
+            extraEnv:
+              - name: SSL_CERT_DIR
+                value: /etc/ssl/certs:/etc/loki/root-ca
+            extraVolumes:
+              - name: root-ca
+                secret:
+                  secretName: root-ca
+            extraVolumeMounts:
+              - name: root-ca
+                mountPath: /etc/loki/root-ca
+                readOnly: true
+            # Chunks, index, WAL and compactor state all live under /var/loki on
+            # this volume, which Longhorn caps at its size. Loki cannot delete by
+            # size, so keep retention_period short enough for the logs to fit.
+            persistence:
+              enabled: true
+              size: 100Gi
+              storageClass: local-ssd
+          # The memcached caches request several GiB of memory by default.
+          chunksCache:
+            enabled: false
+          resultsCache:
+            enabled: false
+          gateway:
+            enabled: false
+          lokiCanary:
+            enabled: false
+          test:
+            enabled: false
+          # Simple scalable targets must be scaled to zero in monolithic mode.
+          backend:
+            replicas: 0
+          read:
+            replicas: 0
+          write:
+            replicas: 0
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      enabled: true
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - RespectIgnoreDifferences=true
