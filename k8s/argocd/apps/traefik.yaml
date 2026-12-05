@@ -12,6 +12,10 @@ spec:
       helm:
         releaseName: traefik
         values: |
+          metrics:
+            prometheus:
+              service:
+                enabled: true
           providers:
             kubernetesCRD:
               allowCrossNamespace: true
