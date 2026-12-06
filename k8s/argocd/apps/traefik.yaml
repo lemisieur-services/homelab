@@ -12,6 +12,17 @@ spec:
       helm:
         releaseName: traefik
         values: |
+          deployment:
+            replicas: 2
+          affinity:
+            podAntiAffinity:
+              preferredDuringSchedulingIgnoredDuringExecution:
+                - weight: 100
+                  podAffinityTerm:
+                    labelSelector:
+                      matchLabels:
+                        app.kubernetes.io/name: traefik
+                    topologyKey: kubernetes.io/hostname
           metrics:
             prometheus:
               service:

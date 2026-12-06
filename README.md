@@ -9,6 +9,7 @@ This repository contains the configurations I use to manage my personal homelab.
   - [Disclaimer](#disclaimer)
   - [Overview](#overview)
   - [Directory Structure](#directory-structure)
+  - [Workload replicas](#workload-replicas)
   - [License](#license)
 
 ## Disclaimer
@@ -40,6 +41,30 @@ This is my personal homelab repository. It houses all the Kubernetes manifests, 
   - **gh-arc/**: GitHub Actions Runner Controller configuration.
   - **headlamp/**: Headlamp ingress and deployment prerequisites.
 - **terraform/dns/**: Terraform configuration for Technitium DNS zones and records.
+
+## Workload replicas
+
+Traefik, oauth2-proxy, 1Password Connect, and Homepage are configured with two
+replicas and prefer different nodes. This is a scheduling preference, not a
+guarantee; Traefik, Connect, and Homepage also require nodes labeled
+`node.kubernetes.io/class: proxy`. Verify capacity, readiness, and placement
+after Argo CD syncs, for example with `kubectl get pods -A -o wide`.
+
+The following need further changes or assessment before adding replicas:
+
+- Grafana, Headlamp, Pocket ID, Uptime Kuma, Homelab Cert Manager, and
+  iSponsorBlockTV use single-node ReadWriteOnce storage; shared storage alone
+  would not establish safe concurrent writes. iSponsorBlockTV also runs a
+  worker against paired TVs.
+- Loki uses local filesystem storage, and Garage uses a single-node layout and
+  replication factor of one; both need an application-specific storage and
+  replication design.
+- Alloy currently collects all cluster logs and events from one process;
+  additional uncoordinated replicas would duplicate ingestion.
+- Controllers and other chart-managed components require component-specific
+  leader election, sharding, or HA assessment. In particular, Argo CD's Dex
+  uses in-memory state, and its Redis and application controller have separate
+  HA requirements. Renovate is a scheduled job, not a long-running Deployment.
 
 ## License
 

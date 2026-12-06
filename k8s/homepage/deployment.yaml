@@ -30,6 +30,15 @@ spec:
           effect: NoSchedule
       nodeSelector:
         node.kubernetes.io/class: proxy
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: homepage
+                topologyKey: kubernetes.io/hostname
       containers:
         - name: homepage
           image: ghcr.io/gethomepage/homepage:v2.9.1
