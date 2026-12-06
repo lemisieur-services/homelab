@@ -1,0 +1,89 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: etcd-backup
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: nas-backup
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: etcd-backup
+spec:
+  schedule: "0 8 * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 43200
+      template:
+        spec:
+          automountServiceAccountToken: false
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            fsGroup: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: copy
+              image: rclone/rclone:1.76.0
+              command:
+                - /bin/sh
+                - -ec
+                - |
+                  case "$B2_BUCKET" in
+                    ''|*[!a-zA-Z0-9-]*) echo "Invalid B2 bucket name" >&2; exit 1 ;;
+                  esac
+                  if [ -z "$RCLONE_CONFIG_B2_ACCOUNT" ] || [ -z "$RCLONE_CONFIG_B2_KEY" ]; then
+                    echo "B2 application key credentials must not be empty" >&2
+                    exit 1
+                  fi
+                  umask 077
+                  entries="$(rclone lsf "b2:$B2_BUCKET" --max-depth 1)"
+                  if [ -z "$entries" ]; then
+                    echo "B2 bucket is empty; no backups to copy" >&2
+                    exit 1
+                  fi
+                  exec rclone copy "b2:$B2_BUCKET" /backup --stats 1m --stats-one-line --stats-log-level NOTICE
+              env:
+                - name: RCLONE_CONFIG_B2_TYPE
+                  value: b2
+                - name: RCLONE_CONFIG_B2_ACCOUNT
+                  valueFrom:
+                    secretKeyRef:
+                      name: omni-b2-backup
+                      key: application-key-id
+                - name: RCLONE_CONFIG_B2_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: omni-b2-backup
+                      key: application-key
+                - name: B2_BUCKET
+                  valueFrom:
+                    secretKeyRef:
+                      name: omni-b2-backup
+                      key: bucket
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+              volumeMounts:
+                - name: backup
+                  mountPath: /backup
+          volumes:
+            - name: backup
+              persistentVolumeClaim:
+                claimName: etcd-backup
