@@ -30,6 +30,7 @@ This is my personal homelab repository. It houses all the Kubernetes manifests, 
   - **traefik/**: Traefik ingress controller configuration and TLS certificates.
   - **eso/**: External Secrets Operator configuration (secrets sourced from Azure Key Vault).
   - **longhorn/**: Longhorn distributed storage configuration.
+  - **etcd-backup/**: Daily copies of Omni etcd backups from Backblaze B2 to NAS storage.
   - **oauth2-proxy/**: OAuth2 Proxy for authentication.
   - **onepassword-connect/**: Service-only 1Password Connect deployment and SecretStore.
   - **uptimekuma/**: Uptime Kuma monitoring configuration.
