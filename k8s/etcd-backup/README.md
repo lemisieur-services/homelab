@@ -8,18 +8,25 @@ rather than a fixed time, a snapshot can take up to a day to reach the NAS.
 The job uses `rclone copy`: it keeps local files that are removed from B2, but
 updates a local file when an object with the same name changes. It copies the
 whole bucket, preserving object paths, including objects for other clusters.
-It does not copy hidden or older B2 object versions. Local copies are not
-automatically pruned and will grow until manually removed. A failed transfer
-or an empty bucket is reported as a failed Job; monitor failures, last
-successful execution, and NAS free space.
+It does not copy hidden or older B2 object versions.
+
+After a successful copy, the job deletes PVC files older than 90 days and
+permanently deletes B2 objects older than 30 days, including hidden and older
+versions that were not copied to the PVC. Age is based on modification time,
+not the date the job copied the file. Retention applies to the whole bucket
+and PVC, including objects for other clusters; use a dedicated bucket and
+PVC. Cleanup can remove every backup if all backups are older than the
+retention periods. A failed transfer or an empty bucket prevents cleanup; a
+failed cleanup fails the Job. Monitor failures, last successful execution,
+and NAS free space.
 
 ## Prerequisites
 
 1. Enable and verify Omni's scheduled B2 backups separately. Check that the
    bucket contains the expected snapshots.
 2. Create a dedicated Backblaze B2 application key scoped to that bucket with
-   `listBuckets`, `listFiles`, and `readFiles` permissions, not write or delete
-   permissions.
+   `listBuckets`, `listFiles`, `readFiles`, and `deleteFiles` permissions.
+   Write permissions are not required.
 3. In the 1Password `lab-k8s` vault, create an item named `omni-b2-backup`
    with fields `application-key-id`, `application-key`, and `bucket`.
    The bucket field must contain the bucket name only, not a URL or prefix.
