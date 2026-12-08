@@ -57,7 +57,9 @@ spec:
                     echo "B2 bucket is empty; no backups to copy" >&2
                     exit 1
                   fi
-                  exec rclone copy "b2:$B2_BUCKET" /backup --stats 1m --stats-one-line --stats-log-level NOTICE
+                  rclone copy "b2:$B2_BUCKET" /backup --stats 1m --stats-one-line --stats-log-level NOTICE
+                  rclone delete /backup --min-age 90d
+                  rclone delete "b2:$B2_BUCKET" --min-age 30d --b2-versions --b2-hard-delete
               env:
                 - name: RCLONE_CONFIG_B2_TYPE
                   value: b2
