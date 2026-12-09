@@ -11,7 +11,7 @@ spec:
       path: k8s/renovate
     - repoURL: https://renovatebot.github.io/helm-charts
       chart: renovate
-      targetRevision: 47.15.0
+      targetRevision: 47.21.2
       helm:
         releaseName: renovate
         values: |
