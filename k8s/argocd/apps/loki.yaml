@@ -64,7 +64,7 @@ spec:
             # size, so keep retention_period short enough for the logs to fit.
             persistence:
               enabled: true
-              size: 100Gi
+              size: 5Gi
               storageClass: local-ssd
           # The memcached caches request several GiB of memory by default.
           chunksCache:
