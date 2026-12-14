@@ -72,7 +72,7 @@ spec:
             - name: shared-data
               mountPath: /home/opuser/.op/data
         - name: connect-sync
-          image: 1password/connect-sync:1.8.4@sha256:ca34850f2a20ca302e688a9347cdb696f29ce3bfc011d2554eff338e315c9089
+          image: 1password/connect-sync:1.8.5@sha256:3e4210b2fd11871782d4aaf9c46c132787c97456f2c857986b38dd0465527020
           env:
             - name: OP_SESSION
               valueFrom:
