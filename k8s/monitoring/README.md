@@ -154,7 +154,7 @@ node-exporter uses the host network, PID namespace and root filesystem.
 
 | Volume | PVC | Size | Contents and retention |
 | --- | --- | --- | --- |
-| Loki | `storage-loki-0` | 100Gi | All log data (chunks, index, WAL, compactor state); 14 days |
+| Loki | `storage-loki-0` | 5Gi | All log data (chunks, index, WAL, compactor state); 14 days |
 | Grafana | `grafana-data` | 5Gi | Database (users, dashboards, preferences, alert state) and plugins |
 | Prometheus | `prometheus-kube-prometheus-stack-prometheus-db-…-0` | 20Gi | 15 days or 18 GB, whichever comes first |
 | Alertmanager | `alertmanager-kube-prometheus-stack-alertmanager-db-…-0` | 1Gi | 120 hours of silences and notification state |
@@ -164,13 +164,17 @@ block device, so its size is a hard limit. The storage class's reclaim
 policy is `Retain`.
 
 **Loki** has no size-based retention: if the logs for 14 days don't fit in
-100Gi, ingestion fails once the volume is full. The default
+5Gi, ingestion fails once the volume is full. The default
 `KubePersistentVolumeFillingUp` alerts warn before that. Shorten
 `loki.limits_config.retention_period` if needed. Its PVC comes from the
-StatefulSet's volume claim template, so Argo CD never deletes it. To grow it
-later, edit the PVC (the class allows expansion); the template's size is
-immutable, so changing it in Git requires deleting the StatefulSet with
-`--cascade=orphan` first.
+StatefulSet's volume claim template, so Argo CD never deletes it. To shrink
+the volume, pause Argo CD reconciliation, stop and delete the StatefulSet and
+its pod, then delete the `storage-loki-0` PVC. Resume reconciliation to create
+a new PVC at the configured size. The new volume starts without the old logs;
+the old PV and Longhorn volume remain because the reclaim policy is `Retain`
+and must be cleaned up separately. To grow the volume later, edit the PVC
+(the class allows expansion); the template's size is immutable, so changing it
+in Git requires deleting the StatefulSet with `--cascade=orphan` first.
 
 **Grafana** uses `grafana-data`, defined in this folder rather than by the
 chart, with `Prune=false,Delete=false` so it survives both pruning and
