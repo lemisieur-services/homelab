@@ -1,0 +1,11 @@
+# Each source provides a complete list of domains for a DNS forwarder file and
+# a UniFi traffic route. Reconciliation adds and removes domains in both.
+# Existing zone settings are preserved; forwarder applies only to new zones.
+# Source files contain one domain per line; blank lines and # comments are ignored.
+sources:
+  primevideo:
+    url: https://raw.githubusercontent.com/MiranoVerhoef/unifi-external-lists/main/lists/primevideo.txt
+    dns_file: terraform/dns/zones/primevideo.yaml
+    forwarder: 192.168.7.1
+    route_file: terraform/unifi-site01/network/traffic-routes.yaml
+    route: primevideo

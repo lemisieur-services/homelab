@@ -16,6 +16,34 @@ describe the saved plan, not necessarily completed changes if apply fails.
 The comments contain counts and status, not the full plan. The repository must
 allow GitHub Actions to create PR comments and commit statuses.
 
+## Reconciling route domains
+
+The [domain reconciliation workflow](../.github/workflows/reconcile-domains.yaml)
+checks external lists daily at 07:23 UTC and can also be run manually. It opens
+or updates a PR rather than applying changes. Configure sources in
+[`domain-reconciliation.yaml`](../domain-reconciliation.yaml): each
+entry supplies an HTTPS URL, a DNS YAML file, a forwarder for newly added zones,
+the UniFi routes YAML file, and the route's `traffic_routes` key. Prime Video
+is configured initially.
+
+Sources contain one domain per line; blank lines and lines beginning with `#`
+are ignored. The workflow lowercases, deduplicates and sorts domains, then makes
+both destinations match the complete list. Each DNS file must be a list
+dedicated to that source, containing only forwarder zones. Existing zone
+settings are retained; new zones use the configured forwarder. Removing a
+domain removes its zone and can delete records. Invalid, empty, unavailable or
+oversized sources fail the run without creating a PR. Review the source and
+the proposed changes carefully before merging.
+
+In repository settings, allow GitHub Actions to create pull requests. Because
+the PR uses `GITHUB_TOKEN`, a user with write access must approve its Terraform
+workflow runs when prompted. Review both Terraform plans before merging; the
+normal merged-PR workflow then applies the reviewed plans.
+
+To run locally, install the pinned dependency from
+[`domain-reconciliation-requirements.txt`](../.github/scripts/domain-reconciliation-requirements.txt)
+and run `python .github/scripts/reconcile-domains.py` from the repository root.
+
 ## Adding a root
 
 1. Add the configuration under `terraform/<root>/`, with a name beginning with
