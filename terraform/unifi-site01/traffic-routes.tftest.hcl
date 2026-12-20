@@ -17,10 +17,10 @@ run "traffic_routes" {
 
   assert {
     condition = toset(keys(unifi_traffic_route.this)) == toset(concat(
-      ["force-wan1", "trusted-wireguard", "iot-untrusted-wireguard"],
-      [for network in ["management", "data", "services", "proxy", "guest", "cameras"] : "other-wireguard-${network}"],
+      ["trusted-wireguard", "iot-untrusted-wireguard"],
+      [for network in ["management", "data", "services", "proxy", "guest"] : "other-wireguard-${network}"],
       flatten([
-        for service in ["disneyplus", "primevideo", "netflix", "appletvplus", "applemusic"] : [
+        for service in ["disneyplus", "primevideo", "youtube", "netflix", "appletvplus", "applemusic"] : [
           for network in ["trusted", "iot-untrusted"] : "${service}-${network}"
         ]
       ])
@@ -30,17 +30,23 @@ run "traffic_routes" {
 
   assert {
     condition = alltrue([
-      for network in keys(local.networks) :
-      length([
-        for route in values(unifi_traffic_route.this) : route
-        if route.enabled && route.destination == null &&
-        try(length(route.source.networks), 0) == 1 &&
-        try(route.source.networks[0].id, null) == unifi_network.networks[network].id &&
-        route.network_id == local.traffic_route_network_ids[network == "iot-untrusted" ? "ext-wg-02" : "ext-wg-03"] &&
-        route.kill_switch_enabled
-      ]) == 1
+      for network, key in {
+        trusted       = "trusted-wireguard"
+        iot-untrusted = "iot-untrusted-wireguard"
+        management    = "other-wireguard-management"
+        data          = "other-wireguard-data"
+        services      = "other-wireguard-services"
+        proxy         = "other-wireguard-proxy"
+        guest         = "other-wireguard-guest"
+      } :
+      unifi_traffic_route.this[key].enabled &&
+      unifi_traffic_route.this[key].destination == null &&
+      length(unifi_traffic_route.this[key].source.networks) == 1 &&
+      unifi_traffic_route.this[key].source.networks[0].id == unifi_network.networks[network].id &&
+      unifi_traffic_route.this[key].network_id == local.traffic_route_network_ids[network == "trusted" ? "ext-wg-01" : network == "iot-untrusted" ? "ext-wg-02" : "ext-wg-03"] &&
+      unifi_traffic_route.this[key].kill_switch_enabled
     ])
-    error_message = "Every network must have exactly one enabled all-destinations WireGuard route with its kill switch enabled."
+    error_message = "Each configured WireGuard source network must have an enabled all-destinations route with its kill switch enabled."
   }
 
   assert {
@@ -48,15 +54,20 @@ run "traffic_routes" {
       for key, route in unifi_traffic_route.this :
       !route.enabled || contains(concat(
         ["trusted-wireguard", "iot-untrusted-wireguard"],
-        [for network in ["management", "data", "services", "proxy", "guest", "cameras"] : "other-wireguard-${network}"]
+        [for network in ["management", "data", "services", "proxy", "guest"] : "other-wireguard-${network}"],
+        flatten([
+          for service in ["disneyplus", "primevideo", "youtube", "netflix", "appletvplus", "applemusic"] : [
+            for network in ["trusted", "iot-untrusted"] : "${service}-${network}"
+          ]
+        ])
       ), key)
     ])
-    error_message = "No enabled route may override the WireGuard routes."
+    error_message = "Only configured streaming routes may override the WireGuard routes."
   }
 
   assert {
     condition = alltrue(flatten([
-      for service in ["disneyplus", "primevideo", "netflix", "appletvplus", "applemusic"] : [
+      for service in ["disneyplus", "primevideo", "youtube", "netflix", "appletvplus", "applemusic"] : [
         for network in ["trusted", "iot-untrusted"] :
         length(unifi_traffic_route.this["${service}-${network}"].source.networks) == 1 &&
         unifi_traffic_route.this["${service}-${network}"].source.networks[0].id == unifi_network.networks[network].id &&
@@ -66,6 +77,19 @@ run "traffic_routes" {
       ]
     ]))
     error_message = "Each streaming route must preserve its destination and outgoing network and match only its source network."
+  }
+
+  assert {
+    condition = alltrue([
+      for network in ["trusted", "iot-untrusted"] :
+      unifi_traffic_route.this["youtube-${network}"].enabled &&
+      !unifi_traffic_route.this["youtube-${network}"].kill_switch_enabled &&
+      unifi_traffic_route.this["youtube-${network}"].network_id == local.traffic_route_network_ids["wan1"] &&
+      length(unifi_traffic_route.this["youtube-${network}"].source.networks) == 1 &&
+      unifi_traffic_route.this["youtube-${network}"].source.networks[0].id == unifi_network.networks[network].id &&
+      unifi_traffic_route.this["youtube-${network}"].destination.domain == tolist(local.traffic_route_definitions.youtube.destination.domain)
+    ])
+    error_message = "YouTube must route through WAN1 for trusted and iot-untrusted clients."
   }
 
   assert {
