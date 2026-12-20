@@ -17,12 +17,21 @@ terraform {
       source  = "registry.terraform.io/bartei/technitium"
       version = "1.0.1"
     }
+    technitium-forwarder = {
+      source  = "registry.terraform.io/taner314/technitium"
+      version = "0.1.0"
+    }
   }
 }
 
 provider "technitium" {
   server_url = var.technitium_server_url
   api_token  = var.technitium_api_token
+}
+
+provider "technitium-forwarder" {
+  host  = var.technitium_server_url
+  token = var.technitium_api_token
 }
 
 locals {
@@ -51,7 +60,7 @@ locals {
 }
 
 resource "technitium_zone" "zones" {
-  for_each = local.zones
+  for_each = { for name, config in local.zones : name => config if config.type != "Forwarder" }
 
   name = each.value.zone
   type = each.value.type
@@ -66,6 +75,24 @@ resource "technitium_zone" "zones" {
       nx_proof  = try(each.value.dnssec.nx_proof, "NSEC")
     }
   }
+}
+
+resource "technitium_dns_zone" "forwarders" {
+  provider = technitium-forwarder
+  for_each = { for name, config in local.zones : name => config if config.type == "Forwarder" }
+
+  name = each.value.zone
+  type = "Forwarder"
+}
+
+resource "technitium_dns_record_fwd" "forwarders" {
+  provider = technitium-forwarder
+  for_each = technitium_dns_zone.forwarders
+
+  zone      = each.value.name
+  name      = "@"
+  forwarder = local.zones[each.key].forwarder
+  protocol  = try(local.zones[each.key].protocol, "Udp")
 }
 
 resource "technitium_record" "records" {
@@ -83,5 +110,5 @@ resource "technitium_record" "records" {
   caa_tag   = try(each.value.caa_tag, null)
   overwrite = false
 
-  depends_on = [technitium_zone.zones]
+  depends_on = [technitium_zone.zones, technitium_dns_zone.forwarders]
 }
