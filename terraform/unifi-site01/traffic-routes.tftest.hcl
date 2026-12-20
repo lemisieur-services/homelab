@@ -17,14 +17,41 @@ run "traffic_routes" {
 
   assert {
     condition = toset(keys(unifi_traffic_route.this)) == toset(concat(
-      ["force-wan1"],
+      ["force-wan1", "trusted-wireguard", "iot-untrusted-wireguard"],
+      [for network in ["management", "data", "services", "proxy", "guest", "cameras"] : "other-wireguard-${network}"],
       flatten([
         for service in ["disneyplus", "primevideo", "netflix", "appletvplus", "applemusic"] : [
           for network in ["trusted", "iot-untrusted"] : "${service}-${network}"
         ]
       ])
     ))
-    error_message = "Streaming routes must be recreated separately for trusted and iot-untrusted only."
+    error_message = "Expected one WireGuard route per network and separate streaming routes for trusted and iot-untrusted."
+  }
+
+  assert {
+    condition = alltrue([
+      for network in keys(local.networks) :
+      length([
+        for route in values(unifi_traffic_route.this) : route
+        if route.enabled && route.destination == null &&
+        try(length(route.source.networks), 0) == 1 &&
+        try(route.source.networks[0].id, null) == unifi_network.networks[network].id &&
+        route.network_id == local.traffic_route_network_ids[network == "iot-untrusted" ? "ext-wg-02" : "ext-wg-03"] &&
+        route.kill_switch_enabled
+      ]) == 1
+    ])
+    error_message = "Every network must have exactly one enabled all-destinations WireGuard route with its kill switch enabled."
+  }
+
+  assert {
+    condition = alltrue([
+      for key, route in unifi_traffic_route.this :
+      !route.enabled || contains(concat(
+        ["trusted-wireguard", "iot-untrusted-wireguard"],
+        [for network in ["management", "data", "services", "proxy", "guest", "cameras"] : "other-wireguard-${network}"]
+      ), key)
+    ])
+    error_message = "No enabled route may override the WireGuard routes."
   }
 
   assert {
