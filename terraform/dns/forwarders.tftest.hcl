@@ -16,7 +16,7 @@ run "forwarder_zone" {
 
   assert {
     condition = (
-      technitium_dns_record_fwd.forwarders["whatsmyip.com"].forwarder == "192.168.1.1" &&
+      technitium_dns_record_fwd.forwarders["whatsmyip.com"].forwarder == "192.168.7.1" &&
       technitium_dns_record_fwd.forwarders["whatsmyip.com"].protocol == "Udp"
     )
     error_message = "The FWD record must use the configured upstream and protocol."
