@@ -309,3 +309,43 @@ traffic_routes:
         - "nflxsearch.net"
         - "nflxso.net"
         - "nflxvideo.net"
+  appletvplus:
+    description: "appletvplus"
+    enabled: true
+    kill_switch_enabled: false
+    network: wan1
+    destination:
+      domain:
+        - "apple-tv-plus-press.apple.com"
+        - "hls-amt.itunes.apple.com"
+        - "hls.itunes.apple.com"
+        - "np-edge.itunes.apple.com"
+        - "play-edge.itunes.apple.com"
+        - "tv.apple.com"
+        - "tv.applemusic.com"
+        - "uts-api.itunes.apple.com"
+  applemusic:
+    description: "applemusic"
+    enabled: true
+    kill_switch_enabled: false
+    network: wan1
+    destination:
+      domain:
+        - "amp-api-edge.media.apple.com"
+        - "amp-api-edge.music.apple.com"
+        - "amp-api.music.apple.com"
+        - "applemusic.berlin"
+        - "applemusic.co"
+        - "applemusic.com"
+        - "applemusic.com.au"
+        - "applemusic.hamburg"
+        - "applemusic.wang"
+        - "applemusicconnect.com"
+        - "applemusicfestival.com"
+        - "js-cdn.music.apple.com"
+        - "music.apple.com"
+        - "musickit.net"
+        - "musicstatus.music.apple.com"
+        - "play.music.apple.com"
+        - "speedysub.music.apple.com"
+        - "wwwapplemusic.com"
