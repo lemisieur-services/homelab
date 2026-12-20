@@ -1,22 +1,31 @@
 traffic_routes:
-  force-wan1:
-    import_id: "9b4cd9e9-6672-4086-abb3-04771c1d5655"
-    description: "force-wan1"
-    enabled: false
-    kill_switch_enabled: true
-    network: wan1
-    source:
-      clients:
-        - mac: "08:f9:7e:da:52:dd"
-        - mac: "00:e0:4c:68:20:ca"
   trusted-wireguard:
     description: "trusted-wireguard"
     enabled: true
-    kill_switch_enabled: false
+    kill_switch_enabled: true
     network: ext-wg-01
     source:
       networks:
         - trusted
+  iot-untrusted-wireguard:
+    description: "iot-untrusted-wireguard"
+    enabled: true
+    kill_switch_enabled: true
+    network: ext-wg-02
+    source:
+      networks:
+        - iot-untrusted
+  other-wireguard:
+    description: "other-wireguard"
+    enabled: true
+    kill_switch_enabled: true
+    network: ext-wg-03
+    source_networks:
+      - management
+      - data
+      - services
+      - proxy
+      - guest
   disneyplus:
     description: "disneyplus"
     enabled: true
