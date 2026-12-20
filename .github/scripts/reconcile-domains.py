@@ -3,8 +3,10 @@
 
 import io
 import ipaddress
+import os
 import re
 import sys
+from html import escape
 from pathlib import Path
 from urllib.parse import urlsplit
 from urllib.request import urlopen
@@ -91,6 +93,7 @@ def reconcile(root, config, fetch=fetch_domains):
     changed = set()
     dns_targets = set()
     route_targets = set()
+    results = []
 
     def load(path, kind):
         if path in kinds and kinds[path] != kind:
@@ -144,6 +147,21 @@ def reconcile(root, config, fetch=fetch_domains):
             raise ValueError(f"{route_path}: route {route_name!r} has no destination.domain") from error
         if not isinstance(current_domains, list) or not all(isinstance(item, str) for item in current_domains):
             raise ValueError(f"{route_path}: destination.domain must be a list of strings")
+        domain_set = set(domains)
+        dns_changed = list(existing) != domains
+        route_changed = current_domains != domains
+        results.append({
+            "name": name,
+            "count": len(domains),
+            "dns": str(dns_path.relative_to(root)),
+            "route": f"{route_path.relative_to(root)}:{route_name}",
+            "dns_changed": dns_changed,
+            "route_changed": route_changed,
+            "dns_added": sorted(domain_set - existing.keys()),
+            "dns_removed": sorted(existing.keys() - domain_set),
+            "route_added": sorted(domain_set - set(current_domains)),
+            "route_removed": sorted(set(current_domains) - domain_set),
+        })
         if current_domains != domains:
             destination["domain"] = CommentedSeq(DoubleQuotedScalarString(domain) for domain in domains)
             changed.add(route_path)
@@ -156,13 +174,46 @@ def reconcile(root, config, fetch=fetch_domains):
     for path, content in rendered.items():
         path.write_text(content, encoding="utf-8")
         print(f"Updated {path.relative_to(root)}")
+    return results
+
+
+def render_summary(results):
+    lines = ["## Domain reconciliation", ""]
+    for result in results:
+        lines.extend([
+            f"### {escape(str(result['name']))}",
+            "",
+            f"Source domains: {result['count']}",
+            "",
+        ])
+        for kind, label in (("dns", "DNS zones"), ("route", "UniFi route")):
+            added = result[f"{kind}_added"]
+            removed = result[f"{kind}_removed"]
+            status = "updated" if result[f"{kind}_changed"] else "unchanged"
+            target = escape(result[kind])
+            lines.append(
+                f"- {label} <code>{target}</code>: {status} "
+                f"({len(added)} added, {len(removed)} removed)"
+            )
+            for action, domains in (("Added", added), ("Removed", removed)):
+                if domains:
+                    names = ", ".join(f"<code>{escape(domain)}</code>" for domain in domains[:20])
+                    suffix = f" and {len(domains) - 20} more" if len(domains) > 20 else ""
+                    lines.append(f"  - {action}: {names}{suffix}")
+        lines.append("")
+    return "\n".join(lines) + "\n"
 
 
 def main():
     try:
         with CONFIG.open(encoding="utf-8") as file:
             config = yaml_handler().load(file)
-        reconcile(ROOT, config)
+        results = reconcile(ROOT, config)
+        summary = render_summary(results)
+        print(summary, end="")
+        if os.environ.get("GITHUB_STEP_SUMMARY"):
+            with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as file:
+                file.write(summary)
     except (OSError, UnicodeError, ValueError, TypeError) as error:
         print(f"Domain reconciliation failed: {error}", file=sys.stderr)
         return 1

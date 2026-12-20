@@ -35,6 +35,10 @@ domain removes its zone and can delete records. Invalid, empty, unavailable or
 oversized sources fail the run without creating a PR. Review the source and
 the proposed changes carefully before merging.
 
+The workflow run summary lists each source's domain count, DNS and route
+additions and removals, and pull request outcome. Domain lists in the summary
+are limited to 20 names per addition or removal; the PR contains the full diff.
+
 In repository settings, allow GitHub Actions to create pull requests. Because
 the PR uses `GITHUB_TOKEN`, a user with write access must approve its Terraform
 workflow runs when prompted. Review both Terraform plans before merging; the

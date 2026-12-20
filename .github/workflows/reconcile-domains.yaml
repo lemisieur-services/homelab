@@ -18,14 +18,18 @@ jobs:
     runs-on: gh-arc-runners
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: main # Ensure the workflow checks out the main branch to prevent accidental changes on other branches
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Install YAML dependency
         run: python -m pip install -r .github/scripts/domain-reconciliation-requirements.txt
       - name: Reconcile domains
+        id: reconcile
         run: python .github/scripts/reconcile-domains.py
       - name: Create or update pull request
+        id: pull-request
         uses: peter-evans/create-pull-request@v8
         with:
           branch: automation/reconcile-traffic-route-domains
@@ -39,3 +43,35 @@ jobs:
 
             Approve the Terraform workflow run, then review the changes and both Terraform plans before merging.
             Removed DNS zones may delete existing records.
+      - name: Summarize workflow outcome
+        if: always()
+        env:
+          RECONCILE_OUTCOME: ${{ steps.reconcile.outcome }}
+          PR_OUTCOME: ${{ steps.pull-request.outcome }}
+          PR_OPERATION: ${{ steps.pull-request.outputs.pull-request-operation }}
+          PR_URL: ${{ steps.pull-request.outputs.pull-request-url }}
+          PR_NUMBER: ${{ steps.pull-request.outputs.pull-request-number }}
+        run: |
+          {
+            echo "## Workflow outcome"
+            echo ""
+            case "$RECONCILE_OUTCOME" in
+              success) echo "- Reconciliation completed." ;;
+              failure) echo "- Reconciliation failed. Check the reconciliation step logs." ;;
+              *) echo "- Reconciliation did not complete. Check earlier step logs." ;;
+            esac
+            case "$PR_OUTCOME" in
+              success)
+                case "$PR_OPERATION" in
+                  created|updated)
+                    echo "- Pull request $PR_OPERATION: [#$PR_NUMBER]($PR_URL)."
+                    echo "- Approve the Terraform workflow and review its plans before merging."
+                    ;;
+                  closed) echo "- The no-longer-needed pull request was closed." ;;
+                  *) echo "- No pull request was created or updated." ;;
+                esac
+                ;;
+              failure) echo "- Pull request creation or update failed. Check the step logs." ;;
+              *) echo "- Pull request creation was skipped." ;;
+            esac
+          } >> "$GITHUB_STEP_SUMMARY"

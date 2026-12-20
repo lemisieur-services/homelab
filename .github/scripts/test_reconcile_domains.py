@@ -1,5 +1,7 @@
 import importlib.util
 import io
+import os
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -49,9 +51,18 @@ class ReconcileDomainsTest(unittest.TestCase):
         }}}
 
     def test_updates_both_targets_preserving_existing_zone_settings_and_other_routes(self):
-        reconcile_domains.reconcile(
+        results = reconcile_domains.reconcile(
             self.root, self.config, lambda _: ["keep.example", "new.example"]
         )
+        self.assertEqual(results[0]["dns_added"], ["new.example"])
+        self.assertEqual(results[0]["dns_removed"], ["old.example"])
+        self.assertEqual(results[0]["route_added"], ["new.example"])
+        self.assertEqual(results[0]["route_removed"], ["old.example"])
+        summary = reconcile_domains.render_summary(results)
+        self.assertIn("Source domains: 2", summary)
+        self.assertIn("DNS zones <code>terraform/dns.yaml</code>: updated (1 added, 1 removed)", summary)
+        self.assertIn("Added: <code>new.example</code>", summary)
+        self.assertIn("Removed: <code>old.example</code>", summary)
         yaml = reconcile_domains.yaml_handler()
         zones = yaml.load(self.dns.read_text())
         routes = yaml.load(self.routes.read_text())
@@ -64,10 +75,66 @@ class ReconcileDomainsTest(unittest.TestCase):
         self.assertEqual(routes["traffic_routes"]["unrelated"], {"enabled": False})
         self.assertIn('description: "keep me"', self.routes.read_text())
         first_dns, first_routes = self.dns.read_bytes(), self.routes.read_bytes()
-        reconcile_domains.reconcile(
+        results = reconcile_domains.reconcile(
             self.root, self.config, lambda _: ["keep.example", "new.example"]
         )
         self.assertEqual((self.dns.read_bytes(), self.routes.read_bytes()), (first_dns, first_routes))
+        self.assertIn("unchanged (0 added, 0 removed)", reconcile_domains.render_summary(results))
+
+    def test_summary_handles_different_targets_and_truncates_long_lists(self):
+        self.routes.write_text(self.routes.read_text().replace("old.example", "route-only.example"))
+        domains = [f"name{i:02}.example" for i in range(25)]
+        results = reconcile_domains.reconcile(self.root, self.config, lambda _: domains)
+        summary = reconcile_domains.render_summary(results)
+        self.assertIn("updated (25 added, 2 removed)", summary)
+        self.assertIn("<code>name19.example</code> and 5 more", summary)
+        self.assertNotIn("<code>name20.example</code>", summary)
+        self.assertIn("Removed: <code>keep.example</code>, <code>old.example</code>", summary)
+        self.assertIn("Removed: <code>keep.example</code>, <code>route-only.example</code>", summary)
+
+    def test_main_writes_reconciliation_report_to_step_summary(self):
+        config_path = self.root / "config.yaml"
+        with config_path.open("w") as file:
+            reconcile_domains.yaml_handler().dump(self.config, file)
+        summary_path = self.root / "summary"
+        reconcile = reconcile_domains.reconcile
+        with patch.object(reconcile_domains, "ROOT", self.root), \
+                patch.object(reconcile_domains, "CONFIG", config_path), \
+                patch.object(reconcile_domains, "reconcile",
+                             side_effect=lambda root, config: reconcile(root, config, lambda _: ["new.example"])), \
+                patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(summary_path)}):
+            self.assertEqual(reconcile_domains.main(), 0)
+        summary = summary_path.read_text()
+        self.assertIn("## Domain reconciliation", summary)
+        self.assertIn("Source domains: 1", summary)
+        self.assertIn("DNS zones <code>terraform/dns.yaml</code>: updated (1 added, 2 removed)", summary)
+        self.assertIn("UniFi route <code>terraform/routes.yaml:streaming</code>", summary)
+
+    def test_workflow_reports_pull_request_and_failure_outcomes(self):
+        workflow = reconcile_domains.yaml_handler().load(
+            (SCRIPT.parents[1] / "workflows/reconcile-domains.yaml").read_text()
+        )
+        step = next(step for step in workflow["jobs"]["reconcile"]["steps"]
+                    if step.get("name") == "Summarize workflow outcome")
+        for reconcile_status, pr_status, operation, expected in (
+            ("success", "success", "created", "Pull request created: [#42](https://example.com/pr/42)"),
+            ("success", "success", "updated", "Pull request updated: [#42](https://example.com/pr/42)"),
+            ("success", "success", "closed", "The no-longer-needed pull request was closed."),
+            ("success", "success", "none", "No pull request was created or updated."),
+            ("success", "failure", "", "Pull request creation or update failed."),
+            ("failure", "skipped", "", "Reconciliation failed."),
+            ("skipped", "skipped", "", "Reconciliation did not complete."),
+        ):
+            with self.subTest(reconcile_status=reconcile_status, pr_status=pr_status, operation=operation):
+                summary_path = self.root / "outcome"
+                summary_path.write_text("")
+                environment = {
+                    **os.environ, "GITHUB_STEP_SUMMARY": str(summary_path),
+                    "RECONCILE_OUTCOME": reconcile_status, "PR_OUTCOME": pr_status,
+                    "PR_OPERATION": operation, "PR_NUMBER": "42", "PR_URL": "https://example.com/pr/42",
+                }
+                subprocess.run(["bash", "-e", "-c", step["run"]], env=environment, check=True)
+                self.assertIn(expected, summary_path.read_text())
 
     def test_invalid_later_source_does_not_write_earlier_changes(self):
         self.config["sources"]["invalid"] = {
