@@ -35,6 +35,9 @@ class ReconcileDomainsTest(unittest.TestCase):
             "traffic_routes:\n"
             "  streaming:\n"
             '    description: "keep me"\n'
+            "    source_networks:\n"
+            "      - trusted\n"
+            "      - iot-untrusted\n"
             "    destination:\n"
             "      domain:\n"
             '        - "old.example"\n'
@@ -72,6 +75,8 @@ class ReconcileDomainsTest(unittest.TestCase):
         ])
         self.assertEqual(routes["traffic_routes"]["streaming"]["destination"]["domain"],
                          ["keep.example", "new.example"])
+        self.assertEqual(routes["traffic_routes"]["streaming"]["source_networks"],
+                         ["trusted", "iot-untrusted"])
         self.assertEqual(routes["traffic_routes"]["unrelated"], {"enabled": False})
         self.assertIn('description: "keep me"', self.routes.read_text())
         first_dns, first_routes = self.dns.read_bytes(), self.routes.read_bytes()

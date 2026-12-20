@@ -16,6 +16,32 @@ run "traffic_routes" {
   }
 
   assert {
+    condition = toset(keys(unifi_traffic_route.this)) == toset(concat(
+      ["force-wan1"],
+      flatten([
+        for service in ["disneyplus", "primevideo", "netflix", "appletvplus", "applemusic"] : [
+          for network in ["trusted", "iot-untrusted"] : "${service}-${network}"
+        ]
+      ])
+    ))
+    error_message = "Streaming routes must be recreated separately for trusted and iot-untrusted only."
+  }
+
+  assert {
+    condition = alltrue(flatten([
+      for service in ["disneyplus", "primevideo", "netflix", "appletvplus", "applemusic"] : [
+        for network in ["trusted", "iot-untrusted"] :
+        length(unifi_traffic_route.this["${service}-${network}"].source.networks) == 1 &&
+        unifi_traffic_route.this["${service}-${network}"].source.networks[0].id == unifi_network.networks[network].id &&
+        unifi_traffic_route.this["${service}-${network}"].source.clients == null &&
+        unifi_traffic_route.this["${service}-${network}"].destination.domain == tolist(local.traffic_route_definitions[service].destination.domain) &&
+        unifi_traffic_route.this["${service}-${network}"].network_id == local.traffic_route_network_ids[local.traffic_route_definitions[service].network]
+      ]
+    ]))
+    error_message = "Each streaming route must preserve its destination and outgoing network and match only its source network."
+  }
+
+  assert {
     condition = alltrue([
       for key, route in local.traffic_routes :
       unifi_traffic_route.this[key].description == try(route.description, null) &&

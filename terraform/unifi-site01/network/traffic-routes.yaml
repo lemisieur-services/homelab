@@ -18,11 +18,13 @@ traffic_routes:
       networks:
         - trusted
   disneyplus:
-    import_id: "6d7ffcb9-a0fd-4a81-a673-cfb6174679ba"
     description: "disneyplus"
     enabled: true
     kill_switch_enabled: false
     network: lab02-udmfiber-01
+    source_networks:
+      - trusted
+      - iot-untrusted
     destination:
       domain:
         - "112263.com"
@@ -254,11 +256,13 @@ traffic_routes:
         - "watchespn.com"
         - "wwwhuluplus.com"
   primevideo:
-    import_id: "39d34db5-f65a-4e53-b6b3-ec543266c603"
     description: "primevideo"
     enabled: true
     kill_switch_enabled: false
     network: wan1
+    source_networks:
+      - trusted
+      - iot-untrusted
     destination:
       domain:
         - "aiv-cdn.net"
@@ -286,11 +290,13 @@ traffic_routes:
         - "pv-cdn.net"
         - "static.siege-amazon.com"
   netflix:
-    import_id: "7da46763-b13a-41ab-b0cb-d81b6bd09e28"
     description: "netflix"
     enabled: true
     kill_switch_enabled: false
     network: wan1
+    source_networks:
+      - trusted
+      - iot-untrusted
     destination:
       domain:
         - "fast.com"
@@ -322,6 +328,9 @@ traffic_routes:
     enabled: true
     kill_switch_enabled: false
     network: wan1
+    source_networks:
+      - trusted
+      - iot-untrusted
     destination:
       domain:
         - "apple-tv-plus-press.apple.com"
@@ -337,6 +346,9 @@ traffic_routes:
     enabled: true
     kill_switch_enabled: false
     network: wan1
+    source_networks:
+      - trusted
+      - iot-untrusted
     destination:
       domain:
         - "amp-api-edge.media.apple.com"

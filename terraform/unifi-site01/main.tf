@@ -36,9 +36,25 @@ provider "unifi-community" {
 }
 
 locals {
-  networks       = yamldecode(file("${path.module}/network/subnets.yaml")).networks
-  zones          = yamldecode(file("${path.module}/network/zones.yaml")).zones
-  traffic_routes = yamldecode(file("${path.module}/network/traffic-routes.yaml")).traffic_routes
+  networks                  = yamldecode(file("${path.module}/network/subnets.yaml")).networks
+  zones                     = yamldecode(file("${path.module}/network/zones.yaml")).zones
+  traffic_route_definitions = yamldecode(file("${path.module}/network/traffic-routes.yaml")).traffic_routes
+  traffic_routes = merge(
+    { for key, route in local.traffic_route_definitions : key => route if try(route.source_networks, null) == null },
+    {
+      for expanded in flatten([
+        for key, route in local.traffic_route_definitions : [
+          for source_network in try(route.source_networks, []) : {
+            key = "${key}-${source_network}"
+            route = merge(route, {
+              description = "${route.description}-${source_network}"
+              source      = { networks = [source_network] }
+            })
+          }
+        ]
+      ]) : expanded.key => expanded.route
+    }
+  )
 }
 
 resource "unifi_network" "networks" {
@@ -129,6 +145,16 @@ resource "unifi_traffic_route" "this" {
   }
 
   lifecycle {
+    precondition {
+      condition = alltrue([
+        for route in values(local.traffic_route_definitions) :
+        try(route.source_networks, null) == null || (
+          try(route.source, null) == null && try(route.import_id, null) == null
+        )
+      ])
+      error_message = "Routes with source_networks must not specify source or import_id."
+    }
+
     precondition {
       condition     = try(each.value.network, null) == null || try(each.value.network_id, null) == null
       error_message = "Specify either network or network_id for a traffic route, not both."
