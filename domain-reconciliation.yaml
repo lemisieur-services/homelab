@@ -20,4 +20,4 @@ sources:
     dns_file: terraform/dns/zones/netflix.yaml
     forwarder: 192.168.7.1
     route_file: terraform/unifi-site01/network/traffic-routes.yaml
-    route: disneyplus
+    route: netflix
