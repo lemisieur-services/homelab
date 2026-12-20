@@ -29,4 +29,28 @@ run "forwarder_zone" {
     )
     error_message = "Existing zones must remain on the original provider."
   }
+
+  assert {
+    condition = alltrue([
+      for domain in [
+        "easip-client-vl.xcal.tv",
+        "api.player.xcal.tv",
+        "api2.prod.player.xcal.tv",
+        "analytics.xcal.tv",
+        "easws-vl.gslb2.comcast.com",
+        "edge.myriad-gn-xcr.xcr.comcast.net",
+        "prod.bestie.comcast.com",
+        "bestie.p.use1.janus.comcast.com",
+        "p.us-east-1.janus.comcast.com",
+        "pa.us-east-1.janus.comcast.com",
+        "tr.vl-tve-linear-red-hd.cdnsrv.videotron.ca",
+        "tr.vl-cdvr-hahd.cdnsrv.videotron.ca",
+        "vl-mq-cdnec001.vl-tve-linear-mdhd-mdhd-hd.cdnsrv.videotron.ca",
+      ] :
+      technitium_dns_zone.forwarders[domain].type == "Forwarder" &&
+      technitium_dns_record_fwd.forwarders[domain].forwarder == "192.168.7.1" &&
+      technitium_dns_record_fwd.forwarders[domain].protocol == "Udp"
+    ])
+    error_message = "Videotron-related FQDNs must use managed UDP forwarder zones."
+  }
 }

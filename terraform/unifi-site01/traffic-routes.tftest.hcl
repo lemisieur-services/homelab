@@ -20,7 +20,7 @@ run "traffic_routes" {
       ["trusted-wireguard", "iot-untrusted-wireguard"],
       [for network in ["management", "data", "services", "proxy", "guest"] : "other-wireguard-${network}"],
       flatten([
-        for service in ["disneyplus", "primevideo", "youtube", "netflix", "appletvplus", "applemusic"] : [
+        for service in ["disneyplus", "primevideo", "youtube", "netflix", "appletvplus", "applemusic", "videotron"] : [
           for network in ["trusted", "iot-untrusted"] : "${service}-${network}"
         ]
       ])
@@ -56,18 +56,18 @@ run "traffic_routes" {
         ["trusted-wireguard", "iot-untrusted-wireguard"],
         [for network in ["management", "data", "services", "proxy", "guest"] : "other-wireguard-${network}"],
         flatten([
-          for service in ["disneyplus", "primevideo", "youtube", "netflix", "appletvplus", "applemusic"] : [
+          for service in ["disneyplus", "primevideo", "youtube", "netflix", "appletvplus", "applemusic", "videotron"] : [
             for network in ["trusted", "iot-untrusted"] : "${service}-${network}"
           ]
         ])
       ), key)
     ])
-    error_message = "Only configured streaming routes may override the WireGuard routes."
+    error_message = "Only configured service routes may override the WireGuard routes."
   }
 
   assert {
     condition = alltrue(flatten([
-      for service in ["disneyplus", "primevideo", "youtube", "netflix", "appletvplus", "applemusic"] : [
+      for service in ["disneyplus", "primevideo", "youtube", "netflix", "appletvplus", "applemusic", "videotron"] : [
         for network in ["trusted", "iot-untrusted"] :
         length(unifi_traffic_route.this["${service}-${network}"].source.networks) == 1 &&
         unifi_traffic_route.this["${service}-${network}"].source.networks[0].id == unifi_network.networks[network].id &&
@@ -76,7 +76,7 @@ run "traffic_routes" {
         unifi_traffic_route.this["${service}-${network}"].network_id == local.traffic_route_network_ids[local.traffic_route_definitions[service].network]
       ]
     ]))
-    error_message = "Each streaming route must preserve its destination and outgoing network and match only its source network."
+    error_message = "Each service route must preserve its destination and outgoing network and match only its source network."
   }
 
   assert {
@@ -90,6 +90,17 @@ run "traffic_routes" {
       unifi_traffic_route.this["youtube-${network}"].destination.domain == tolist(local.traffic_route_definitions.youtube.destination.domain)
     ])
     error_message = "YouTube must route through WAN1 for trusted and iot-untrusted clients."
+  }
+
+  assert {
+    condition = alltrue([
+      for network in ["trusted", "iot-untrusted"] :
+      unifi_traffic_route.this["videotron-${network}"].enabled &&
+      !unifi_traffic_route.this["videotron-${network}"].kill_switch_enabled &&
+      unifi_traffic_route.this["videotron-${network}"].network_id == local.traffic_route_network_ids["lab02-udmfiber-01"] &&
+      unifi_traffic_route.this["videotron-${network}"].destination.domain == tolist(local.traffic_route_definitions.videotron.destination.domain)
+    ])
+    error_message = "Videotron traffic must route through lab02-udmfiber-01 for trusted and iot-untrusted clients."
   }
 
   assert {
