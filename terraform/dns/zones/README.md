@@ -36,6 +36,26 @@ records at the same name and type.
 By default, the zone itself is managed. Set `manage_zone: false` to manage
 records in a zone that already exists without managing the zone resource.
 
+## Conditional forwarders
+
+Use a `Forwarder` zone to send queries for a domain to a specific DNS server:
+
+```yaml
+zone: example.com
+type: Forwarder
+forwarder: 192.168.1.1
+protocol: Udp
+```
+
+`forwarder` is required; `protocol` defaults to `Udp`. The forwarder zone and
+its apex FWD record are managed by the
+[Taner314 provider](https://registry.terraform.io/providers/Taner314/technitium/0.1.0/docs/resources/dns_record_fwd);
+other zones and records continue to use the existing provider. Ensure the upstream
+server does not forward the same queries back to Technitium.
+Setting `manage_zone: false` also disables management of the FWD record.
+Changing an existing managed zone to `Forwarder` changes its Terraform resource
+address and can delete the original zone and its records; review the plan.
+
 ## DNSSEC
 
 Managed primary zones default to DNSSEC enabled with ECDSA, P256, and NSEC.
@@ -67,6 +87,13 @@ The record resource key uses `<zone>/<record-map-key>`. See the provider's
 [record import formats](https://registry.terraform.io/providers/bartei/technitium/1.0.1/docs/resources/record#import)
 for MX, SRV, and CAA records. Review the plan before applying; imported
 configuration differences can update existing entries.
+
+For an existing forwarder zone, import both the zone and its FWD record:
+
+```sh
+tofu import 'technitium_dns_zone.forwarders["example.com"]' 'example.com'
+tofu import 'technitium_dns_record_fwd.forwarders["example.com"]' 'example.com/@/Udp 192.168.1.1'
+```
 
 For backend setup and the general plan/apply workflow, see the
 [Terraform DNS README](../README.md).

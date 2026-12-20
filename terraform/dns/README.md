@@ -17,8 +17,9 @@ export TF_VAR_technitium_api_token='<token>'
 export TF_VAR_technitium_server_url='https://<my-technitium-server>'
 ```
 
-Do not commit the token. If the server uses a private CA, set `TECHNITIUM_CACERT`
-to the CA certificate's path.
+Do not commit the token. If the server uses a private CA, add it to the system
+trust store for the forwarder provider and set `TECHNITIUM_CACERT` to the CA
+certificate's path for the existing provider.
 
 ## State backend
 
