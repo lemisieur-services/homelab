@@ -21,3 +21,15 @@ sources:
     forwarder: 192.168.7.1
     route_file: terraform/unifi-site01/network/traffic-routes.yaml
     route: netflix
+  appletvplus:
+    url: https://raw.githubusercontent.com/MiranoVerhoef/unifi-external-lists/main/lists/apple-tvplus.txt
+    dns_file: terraform/dns/zones/appletvplus.yaml
+    forwarder: 192.168.7.1
+    route_file: terraform/unifi-site01/network/traffic-routes.yaml
+    route: appletvplus
+  applemusic:
+    url: https://raw.githubusercontent.com/MiranoVerhoef/unifi-external-lists/main/lists/apple-music.txt
+    dns_file: terraform/dns/zones/applemusic.yaml
+    forwarder: 192.168.7.1
+    route_file: terraform/unifi-site01/network/traffic-routes.yaml
+    route: applemusic
