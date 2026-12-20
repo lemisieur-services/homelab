@@ -33,3 +33,52 @@ Import existing zones before applying their definitions, for example:
 ```sh
 tofu import 'unifi_firewall_zone.this["internal"]' '<zone-id>'
 ```
+
+## Policy-based routes
+
+Define traffic routes as a map under `traffic_routes` in
+`traffic-routes.yaml`. Keys are stable OpenTofu resource keys. For example:
+
+```yaml
+traffic_routes:
+  iot-updates:
+    description: Route IoT updates through a VPN
+    enabled: true
+    kill_switch_enabled: true
+    network: lab02-udmfiber-01
+    destination:
+      domain:
+        - updates.example.com
+    source:
+      networks:
+        - iot-untrusted
+```
+
+`source.networks` contains keys from `subnets.yaml`, not controller IDs.
+Optionally specify `source.clients` as a list of objects with a `mac` field.
+Omitting `source` matches all clients. `destination` supports exactly one
+of `domain`, `region`, or `ip`; omit it to match all internet traffic.
+IP destinations are objects with an `address` and optional `ports` list.
+The optional `network` selects an outgoing network or VPN by a key in
+`local.traffic_route_network_ids` in
+[traffic-route-networks.tf](../traffic-route-networks.tf). Alternatively,
+set `network_id` to a controller ID directly; do not specify both. If neither
+is set, the provider defaults to the primary WAN. `next_hop` and
+`site` are also optional. See the
+[traffic route documentation](https://registry.terraform.io/providers/ubiquiti-community/unifi/0.65.0/docs/resources/traffic_route)
+for details and defaults.
+
+Traffic routes use the community UniFi provider alongside the existing
+provider, with the same controller URL and API key. To adopt an existing
+route, add its controller ID as `import_id` to its YAML entry. OpenTofu
+will include the import in the plan; review it and any proposed changes
+before applying. Imports can be disabled with `import_traffic_routes`, but
+doing so before adoption will plan to create duplicates. Alternatively,
+import it manually:
+
+```sh
+tofu import 'unifi_traffic_route.this["iot-updates"]' '<route-id>'
+```
+
+Review the plan before applying, especially route targets, source filters,
+enabled state and kill switch. Removing an entry destroys its managed route.

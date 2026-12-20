@@ -17,6 +17,10 @@ terraform {
       source  = "registry.terraform.io/filipowm/unifi"
       version = "1.1.0"
     }
+    unifi-community = {
+      source  = "registry.terraform.io/ubiquiti-community/unifi"
+      version = "0.65.0"
+    }
   }
 }
 
@@ -26,9 +30,15 @@ provider "unifi" {
   api_key = var.api_key
 }
 
+provider "unifi-community" {
+  api_url = var.api_url
+  api_key = var.api_key
+}
+
 locals {
-  networks = yamldecode(file("${path.module}/network/subnets.yaml")).networks
-  zones    = yamldecode(file("${path.module}/network/zones.yaml")).zones
+  networks       = yamldecode(file("${path.module}/network/subnets.yaml")).networks
+  zones          = yamldecode(file("${path.module}/network/zones.yaml")).zones
+  traffic_routes = yamldecode(file("${path.module}/network/traffic-routes.yaml")).traffic_routes
 }
 
 resource "unifi_network" "networks" {
@@ -96,4 +106,47 @@ resource "unifi_firewall_zone" "this" {
       error_message = "Networks listed in a zone must not also specify firewall_zone_id in subnets.yaml."
     }
   }
+}
+
+resource "unifi_traffic_route" "this" {
+  provider = unifi-community
+  for_each = local.traffic_routes
+
+  description         = try(each.value.description, null)
+  enabled             = try(each.value.enabled, null)
+  kill_switch_enabled = try(each.value.kill_switch_enabled, null)
+  network_id = try(each.value.network, null) == null ? try(each.value.network_id, null) : lookup(
+    local.traffic_route_network_ids, each.value.network, null
+  )
+  next_hop    = try(each.value.next_hop, null)
+  site        = try(each.value.site, null)
+  destination = try(each.value.destination, null)
+  source = try(each.value.source, null) == null ? null : {
+    clients = try(each.value.source.clients, null)
+    networks = try(each.value.source.networks, null) == null ? null : [
+      for network in each.value.source.networks : { id = unifi_network.networks[network].id }
+    ]
+  }
+
+  lifecycle {
+    precondition {
+      condition     = try(each.value.network, null) == null || try(each.value.network_id, null) == null
+      error_message = "Specify either network or network_id for a traffic route, not both."
+    }
+
+    precondition {
+      condition     = try(each.value.network, null) == null ? true : contains(keys(local.traffic_route_network_ids), each.value.network)
+      error_message = "The traffic route network must be a key in local.traffic_route_network_ids."
+    }
+  }
+}
+
+import {
+  for_each = {
+    for key, route in local.traffic_routes : key => route
+    if var.import_traffic_routes && try(route.import_id, null) != null
+  }
+
+  to = unifi_traffic_route.this[each.key]
+  id = each.value.import_id
 }

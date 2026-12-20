@@ -1,0 +1,28 @@
+traffic_routes:
+  vpn:
+    description: VPN route
+    enabled: false
+    kill_switch_enabled: true
+    network: lab02-udmfiber-01
+    destination:
+      domain:
+        - example.com
+    source:
+      networks:
+        - management
+        - iot-untrusted
+      clients:
+        - mac: "aa:bb:cc:dd:ee:ff"
+  direct:
+    description: Direct route
+    enabled: true
+    kill_switch_enabled: false
+    network_id: direct-network-id
+    next_hop: 192.0.2.1
+    destination:
+      ip:
+        - address: 198.51.100.0/24
+          ports:
+            - "443"
+  all-internet:
+    description: All internet traffic

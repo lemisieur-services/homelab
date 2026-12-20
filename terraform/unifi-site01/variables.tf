@@ -9,3 +9,9 @@ variable "api_key" {
   type        = string
   sensitive   = true
 }
+
+variable "import_traffic_routes" {
+  description = "Whether to adopt traffic routes with an import_id."
+  type        = bool
+  default     = true
+}
