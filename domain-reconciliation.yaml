@@ -9,6 +9,12 @@ sources:
     forwarder: 192.168.7.1
     route_file: terraform/unifi-site01/network/traffic-routes.yaml
     route: primevideo
+  youtube:
+    url: https://raw.githubusercontent.com/MiranoVerhoef/unifi-external-lists/main/lists/youtube.txt
+    dns_file: terraform/dns/zones/youtube.yaml
+    forwarder: 192.168.7.1
+    route_file: terraform/unifi-site01/network/traffic-routes.yaml
+    route: youtube
   disneyplus:
     url: https://raw.githubusercontent.com/MiranoVerhoef/unifi-external-lists/main/lists/disney.txt
     dns_file: terraform/dns/zones/disneyplus.yaml

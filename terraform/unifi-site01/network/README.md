@@ -74,10 +74,12 @@ each network key, with the key and description suffixed by `-<network>`.
 Changing an existing route to this form destroys the original route and creates
 the new ones. Do not specify `import_id` for routes created this way.
 
-The configured all-destinations routes send `iot-untrusted` through `ext-wg-02`
-and the other listed networks through `ext-wg-03`, with kill switches enabled.
-Streaming-specific routes are disabled so they do not bypass the tunnels. Add
-new networks to the appropriate route when updating `subnets.yaml`.
+The configured all-destinations routes send `trusted` through `ext-wg-01`,
+`iot-untrusted` through `ext-wg-02`, and the other listed networks through
+`ext-wg-03`, with kill switches enabled. Enabled streaming-specific routes
+send matching traffic from `trusted` and `iot-untrusted` through their
+configured outgoing network instead. Add new networks to the appropriate
+route when updating `subnets.yaml`.
 
 Traffic routes use the community UniFi provider alongside the existing
 provider, with the same controller URL and API key. To adopt an existing
