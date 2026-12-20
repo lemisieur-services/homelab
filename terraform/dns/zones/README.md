@@ -1,7 +1,7 @@
 # Zone and record YAML
 
-The Terraform configuration loads every `*.yaml` file in this directory. Use
-one file per zone. Each file defines a zone and, optionally, a map of records:
+The Terraform configuration loads every `*.yaml` file in this directory. Each
+file can define one zone and, optionally, a map of records:
 
 ```yaml
 zone: example.com
@@ -55,6 +55,23 @@ server does not forward the same queries back to Technitium.
 Setting `manage_zone: false` also disables management of the FWD record.
 Changing an existing managed zone to `Forwarder` changes its Terraform resource
 address and can delete the original zone and its records; review the plan.
+
+To define multiple zones in one file, use a YAML list. Each entry has the same
+fields as a single-zone file, including its own forwarder and protocol:
+
+```yaml
+- zone: example.com
+  type: Forwarder
+  forwarder: 192.168.1.1
+- zone: example.net
+  type: Forwarder
+  forwarder: 192.168.1.1
+  protocol: Tcp
+```
+
+Lists can also contain other zone types and records. Zone names must be unique
+across all files. Moving a zone between files or into a list does not change its
+Terraform resource key.
 
 ## DNSSEC
 

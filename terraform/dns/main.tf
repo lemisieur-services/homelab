@@ -40,14 +40,17 @@ locals {
     for file in local.zone_files :
     file => yamldecode(file("${path.module}/zones/${file}"))
   }
+  zone_entries = flatten([
+    for config in values(local.zone_configs) : try(concat(config, []), [config])
+  ])
 
   zones = {
-    for _, config in local.zone_configs : config.zone => config
+    for config in local.zone_entries : config.zone => config
     if try(config.manage_zone, true)
   }
 
   record_entries = flatten([
-    for config in values(local.zone_configs) : [
+    for config in local.zone_entries : [
       for id, record in try(config.records, {}) : {
         key   = "${config.zone}/${id}"
         value = merge(record, { zone = config.zone })

@@ -55,6 +55,10 @@ Always review the plan, especially after importing, since configuration
 differences can update existing entries. Removing a managed zone can delete the
 zone and its records, including records not managed by Terraform.
 
+Run the isolated multi-zone configuration test with
+`bash tests/test-multiple-zones.sh` from `terraform/dns`. It initializes
+providers in a temporary directory and uses mocked providers, not the backend.
+
 ## GitHub Actions
 
 The [shared OpenTofu workflow](../README.md#github-actions) loads the DNS
