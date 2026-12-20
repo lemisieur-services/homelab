@@ -68,6 +68,12 @@ is set, the provider defaults to the primary WAN. `next_hop` and
 [traffic route documentation](https://registry.terraform.io/providers/ubiquiti-community/unifi/0.65.0/docs/resources/traffic_route)
 for details and defaults.
 
+For one route per source network with shared destination and outgoing settings,
+use `source_networks` instead of `source`. It creates a separate route for
+each network key, with the key and description suffixed by `-<network>`.
+Changing an existing route to this form destroys the original route and creates
+the new ones. Do not specify `import_id` for routes created this way.
+
 Traffic routes use the community UniFi provider alongside the existing
 provider, with the same controller URL and API key. To adopt an existing
 route, add its controller ID as `import_id` to its YAML entry. OpenTofu
