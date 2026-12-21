@@ -22,7 +22,7 @@ jobs:
           ref: main # Ensure the workflow checks out the main branch to prevent accidental changes on other branches
       - uses: actions/setup-python@v6
         with:
-          python-version: '3.12'
+          python-version: '3.15'
       - name: Install YAML dependency
         run: python -m pip install -r .github/scripts/domain-reconciliation-requirements.txt
       - name: Reconcile domains
