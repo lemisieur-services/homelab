@@ -9,6 +9,13 @@ only when the merged tree matches and the merge commit is still the tip of
 same PR head and tree replaces that root's stored plan; review the latest
 successful plan.
 
+To request fresh plans without changing configuration, increment
+[`dns/plan-trigger.txt`](dns/plan-trigger.txt) and/or
+[`unifi-site01/plan-trigger.txt`](unifi-site01/plan-trigger.txt) in a PR against
+`main`. Change both files to plan both roots. Keep each marker different from
+`main`; pushing another increment to the PR triggers another plan. Merging the
+PR still applies the matching reviewed plans, including any drift they contain.
+
 Each root reports its plan or apply status in the workflow summary and a PR
 comment. Plan checks also show the numbers of resources to add, change and
 delete; replacements count as both an addition and a deletion. Apply counts
