@@ -34,7 +34,6 @@ This is my personal homelab repository. It houses all the Kubernetes manifests, 
   - **oauth2-proxy/**: OAuth2 Proxy for authentication.
   - **onepassword-connect/**: Service-only 1Password Connect deployment and SecretStore.
   - **uptimekuma/**: Uptime Kuma monitoring configuration.
-  - **monitoring/**: Prometheus, Grafana (Pocket ID sign-in), Alertmanager, Loki and Alloy.
   - **isponsorblocktv/**: iSponsorBlockTV deployment, persistent storage, and TV pairing instructions.
   - **certmanager/**: Homelab Cert Manager deployment, PVC-backed data, and Traefik ingress (clm.lab.lemisieur.com).
   - **seerr/**: Overseerr/Jellyseerr configuration.
@@ -53,15 +52,12 @@ after Argo CD syncs, for example with `kubectl get pods -A -o wide`.
 
 The following need further changes or assessment before adding replicas:
 
-- Grafana, Headlamp, Pocket ID, Uptime Kuma, Homelab Cert Manager, and
+- Headlamp, Pocket ID, Uptime Kuma, Homelab Cert Manager, and
   iSponsorBlockTV use single-node ReadWriteOnce storage; shared storage alone
   would not establish safe concurrent writes. iSponsorBlockTV also runs a
   worker against paired TVs.
-- Loki uses local filesystem storage, and Garage uses a single-node layout and
-  replication factor of one; both need an application-specific storage and
-  replication design.
-- Alloy currently collects all cluster logs and events from one process;
-  additional uncoordinated replicas would duplicate ingestion.
+- Garage uses a single-node layout and replication factor of one; it needs an
+  application-specific storage and replication design.
 - Controllers and other chart-managed components require component-specific
   leader election, sharding, or HA assessment. In particular, Argo CD's Dex
   uses in-memory state, and its Redis and application controller have separate
