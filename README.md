@@ -26,6 +26,7 @@ This is my personal homelab repository. It houses all the Kubernetes manifests, 
 
 - **k8s/**: Kubernetes manifests for all services deployed in the homelab.
   - **argocd/**: ArgoCD Application definitions for GitOps deployments.
+  - **resource-quotas/**: Provisional application namespace compute quotas.
   - **homepage/**: Configuration for the homelab dashboard.
   - **traefik/**: Traefik ingress controller configuration and TLS certificates.
   - **eso/**: External Secrets Operator configuration (secrets sourced from Azure Key Vault).

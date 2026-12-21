@@ -1,0 +1,19 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: resource-quotas
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/lemisieur-services/homelab.git
+    targetRevision: main
+    path: k8s/resource-quotas
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      enabled: true
+      prune: true
+      selfHeal: true
