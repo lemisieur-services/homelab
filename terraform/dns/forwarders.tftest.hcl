@@ -38,6 +38,7 @@ run "forwarder_zone" {
         "api2.prod.player.xcal.tv",
         "analytics.xcal.tv",
         "easws-vl.gslb2.comcast.com",
+        "collector.pabs.comcast.com",
         "edge.myriad-gn-xcr.xcr.comcast.net",
         "prod.bestie.comcast.com",
         "bestie.p.use1.janus.comcast.com",
@@ -52,5 +53,17 @@ run "forwarder_zone" {
       technitium_dns_record_fwd.forwarders[domain].protocol == "Udp"
     ])
     error_message = "Videotron-related FQDNs must use managed UDP forwarder zones."
+  }
+
+  assert {
+    condition = alltrue(flatten([
+      for stream in ["mdhd-mdhd", "hahd-hahd"] : [
+        for number in range(1, 51) :
+        technitium_dns_zone.forwarders[format("vl-qn-cdnec%03d.vl-tve-linear-%s-hd.cdnsrv.videotron.ca", number, stream)].type == "Forwarder" &&
+        technitium_dns_record_fwd.forwarders[format("vl-qn-cdnec%03d.vl-tve-linear-%s-hd.cdnsrv.videotron.ca", number, stream)].forwarder == "192.168.7.1" &&
+        technitium_dns_record_fwd.forwarders[format("vl-qn-cdnec%03d.vl-tve-linear-%s-hd.cdnsrv.videotron.ca", number, stream)].protocol == "Udp"
+      ]
+    ]))
+    error_message = "Videotron CDN hosts 001 through 050 must use managed UDP forwarder zones."
   }
 }

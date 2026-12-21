@@ -105,6 +105,20 @@ run "traffic_routes" {
 
   assert {
     condition = alltrue([
+      for network in ["trusted", "iot-untrusted"] :
+      contains(unifi_traffic_route.this["videotron-${network}"].destination.domain, "collector.pabs.comcast.com") &&
+      alltrue(flatten([
+        for stream in ["mdhd-mdhd", "hahd-hahd"] : [
+          for number in range(1, 51) :
+          contains(unifi_traffic_route.this["videotron-${network}"].destination.domain, format("vl-qn-cdnec%03d.vl-tve-linear-%s-hd.cdnsrv.videotron.ca", number, stream))
+        ]
+      ]))
+    ])
+    error_message = "Videotron traffic routes must include the Comcast collector and CDN hosts 001 through 050."
+  }
+
+  assert {
+    condition = alltrue([
       for key, route in local.traffic_routes :
       unifi_traffic_route.this[key].description == try(route.description, null) &&
       (try(route.enabled, null) == null ? true : unifi_traffic_route.this[key].enabled == route.enabled) &&
