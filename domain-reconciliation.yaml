@@ -6,6 +6,11 @@
 sources:
   primevideo:
     url: https://raw.githubusercontent.com/MiranoVerhoef/unifi-external-lists/main/lists/primevideo.txt
+    additional_domains:
+      - aiv-delivery.net
+      - atv-ps.amazon.com
+      - avodmp4s3ww-a.akamaihd.net
+      - m.media-amazon.com
     dns_file: terraform/dns/zones/primevideo.yaml
     forwarder: 192.168.7.1
     route_file: terraform/unifi-site01/network/traffic-routes.yaml
@@ -17,6 +22,7 @@ sources:
       - encrypted-tbn1.gstatic.com
       - encrypted-tbn2.gstatic.com
       - encrypted-tbn3.gstatic.com
+      - i.ytimg.com
       - ssl.gstatic.com
     dns_file: terraform/dns/zones/youtube.yaml
     forwarder: 192.168.7.1
