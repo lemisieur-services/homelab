@@ -117,7 +117,14 @@ def reconcile(root, config, fetch=fetch_domains):
         dns_targets.add(dns_path)
         route_targets.add((route_path, route_name))
 
-        domains = fetch(url)
+        additional = source.get("additional_domains", [])
+        if not isinstance(additional, list) or not all(
+                isinstance(domain, str) and len(domain.splitlines()) == 1 for domain in additional):
+            raise ValueError(f"source {name!r}: additional_domains must be a list of domains")
+        additional_domains = set()
+        for domain in additional:
+            additional_domains.update(domains_from_text(domain))
+        domains = sorted(set(fetch(url)) | additional_domains)
         zones = load(dns_path, "dns")
         if not isinstance(zones, list):
             raise ValueError(f"{dns_path}: expected a list of forwarder zones")
