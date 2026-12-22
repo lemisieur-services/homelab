@@ -1,6 +1,9 @@
 - zone: aiv-cdn.net
   type: Forwarder
   forwarder: 192.168.7.1
+- zone: aiv-delivery.net
+  type: Forwarder
+  forwarder: 192.168.7.1
 - zone: amazonprimevideo.cn
   type: Forwarder
   forwarder: 192.168.7.1
@@ -14,6 +17,12 @@
   type: Forwarder
   forwarder: 192.168.7.1
 - zone: amazonvideo.com
+  type: Forwarder
+  forwarder: 192.168.7.1
+- zone: atv-ps.amazon.com
+  type: Forwarder
+  forwarder: 192.168.7.1
+- zone: avodmp4s3ww-a.akamaihd.net
   type: Forwarder
   forwarder: 192.168.7.1
 - zone: d1v5ir2lpwr8os.cloudfront.net
@@ -38,6 +47,9 @@
   type: Forwarder
   forwarder: 192.168.7.1
 - zone: images-na.ssl-images-amazon.com
+  type: Forwarder
+  forwarder: 192.168.7.1
+- zone: m.media-amazon.com
   type: Forwarder
   forwarder: 192.168.7.1
 - zone: msh.amazon.co.uk

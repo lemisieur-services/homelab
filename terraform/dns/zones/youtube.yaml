@@ -22,6 +22,9 @@
 - zone: googlevideo.com
   type: Forwarder
   forwarder: 192.168.7.1
+- zone: i.ytimg.com
+  type: Forwarder
+  forwarder: 192.168.7.1
 - zone: ssl.gstatic.com
   type: Forwarder
   forwarder: 192.168.7.1
