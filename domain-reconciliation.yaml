@@ -1,5 +1,6 @@
-# Each source provides a complete list of domains for a DNS forwarder file and
-# a UniFi traffic route. Reconciliation adds and removes domains in both.
+# Each source provides a list of domains for a DNS forwarder file and a UniFi
+# traffic route. Optional additional_domains are included alongside the source.
+# Reconciliation adds and removes domains in both.
 # Existing zone settings are preserved; forwarder applies only to new zones.
 # Source files contain one domain per line; blank lines and # comments are ignored.
 sources:
@@ -11,6 +12,12 @@ sources:
     route: primevideo
   youtube:
     url: https://raw.githubusercontent.com/MiranoVerhoef/unifi-external-lists/main/lists/youtube.txt
+    additional_domains:
+      - encrypted-tbn0.gstatic.com
+      - encrypted-tbn1.gstatic.com
+      - encrypted-tbn2.gstatic.com
+      - encrypted-tbn3.gstatic.com
+      - ssl.gstatic.com
     dns_file: terraform/dns/zones/youtube.yaml
     forwarder: 192.168.7.1
     route_file: terraform/unifi-site01/network/traffic-routes.yaml

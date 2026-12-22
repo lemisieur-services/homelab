@@ -1,6 +1,18 @@
 - zone: ads.youtube.com
   type: Forwarder
   forwarder: 192.168.7.1
+- zone: encrypted-tbn0.gstatic.com
+  type: Forwarder
+  forwarder: 192.168.7.1
+- zone: encrypted-tbn1.gstatic.com
+  type: Forwarder
+  forwarder: 192.168.7.1
+- zone: encrypted-tbn2.gstatic.com
+  type: Forwarder
+  forwarder: 192.168.7.1
+- zone: encrypted-tbn3.gstatic.com
+  type: Forwarder
+  forwarder: 192.168.7.1
 - zone: ggpht.cn
   type: Forwarder
   forwarder: 192.168.7.1
@@ -8,6 +20,9 @@
   type: Forwarder
   forwarder: 192.168.7.1
 - zone: googlevideo.com
+  type: Forwarder
+  forwarder: 192.168.7.1
+- zone: ssl.gstatic.com
   type: Forwarder
   forwarder: 192.168.7.1
 - zone: wide-youtube.l.google.com

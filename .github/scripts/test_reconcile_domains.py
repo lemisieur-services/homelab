@@ -97,6 +97,26 @@ class ReconcileDomainsTest(unittest.TestCase):
         self.assertIn("Removed: <code>keep.example</code>, <code>old.example</code>", summary)
         self.assertIn("Removed: <code>keep.example</code>, <code>route-only.example</code>", summary)
 
+    def test_additional_domains_are_validated_and_persisted_in_both_targets(self):
+        source = self.config["sources"]["streaming"]
+        source["additional_domains"] = [" EXTRA.example ", "keep.example"]
+        fetch = lambda _: ["keep.example", "new.example"]
+        reconcile_domains.reconcile(self.root, self.config, fetch)
+        yaml = reconcile_domains.yaml_handler()
+        expected = ["extra.example", "keep.example", "new.example"]
+        self.assertEqual([zone["zone"] for zone in yaml.load(self.dns.read_text())], expected)
+        self.assertEqual(yaml.load(self.routes.read_text())["traffic_routes"]["streaming"]
+                         ["destination"]["domain"], expected)
+        before = self.dns.read_bytes(), self.routes.read_bytes()
+        reconcile_domains.reconcile(self.root, self.config, fetch)
+        self.assertEqual((self.dns.read_bytes(), self.routes.read_bytes()), before)
+        for invalid in ("extra.example", [None], ["*.example.com"], ["a.example\nb.example"]):
+            with self.subTest(invalid=invalid):
+                source["additional_domains"] = invalid
+                with self.assertRaises(ValueError):
+                    reconcile_domains.reconcile(self.root, self.config, fetch)
+                self.assertEqual((self.dns.read_bytes(), self.routes.read_bytes()), before)
+
     def test_main_writes_reconciliation_report_to_step_summary(self):
         config_path = self.root / "config.yaml"
         with config_path.open("w") as file:

@@ -309,9 +309,14 @@ traffic_routes:
     destination:
       domain:
         - "ads.youtube.com"
+        - "encrypted-tbn0.gstatic.com"
+        - "encrypted-tbn1.gstatic.com"
+        - "encrypted-tbn2.gstatic.com"
+        - "encrypted-tbn3.gstatic.com"
         - "ggpht.cn"
         - "ggpht.com"
         - "googlevideo.com"
+        - "ssl.gstatic.com"
         - "wide-youtube.l.google.com"
         - "withyoutube.com"
         - "youtu.be"
