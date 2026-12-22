@@ -1,5 +1,18 @@
 # OpenTofu configurations
 
+This directory manages homelab infrastructure using OpenTofu. Its independent
+configuration roots cover Technitium DNS and the UniFi site:
+
+- [DNS zones and records](dns/README.md), including the
+  [zone definition format](dns/zones/README.md).
+- [UniFi networks, firewall zones, and traffic routes](unifi-site01/network/README.md).
+
+Changes can affect live DNS and network connectivity. Review plans carefully
+before merging or applying, and protect state and plan files because they may
+contain sensitive data. Never commit credentials.
+
+## Plan and apply workflow
+
 Each direct subdirectory of `terraform/` is an independent OpenTofu root. The
 [GitHub Actions workflow](../.github/workflows/terraform.yaml) plans each root
 changed by a PR against `main`, including changes in nested directories. It
