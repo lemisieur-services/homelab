@@ -82,6 +82,21 @@ run "traffic_routes" {
   assert {
     condition = alltrue([
       for network in ["trusted", "iot-untrusted"] :
+      alltrue([
+        for domain in [
+          "20f83058f-frontier.primevideo.com",
+          "atv-ps.primevideo.com",
+          "na.primevideo.com",
+          "www.primevideo.com",
+        ] : contains(unifi_traffic_route.this["primevideo-${network}"].destination.domain, domain)
+      ])
+    ])
+    error_message = "Prime Video traffic routes must include the observed Prime Video subdomains."
+  }
+
+  assert {
+    condition = alltrue([
+      for network in ["trusted", "iot-untrusted"] :
       unifi_traffic_route.this["youtube-${network}"].enabled &&
       !unifi_traffic_route.this["youtube-${network}"].kill_switch_enabled &&
       unifi_traffic_route.this["youtube-${network}"].network_id == local.traffic_route_network_ids["wan1"] &&

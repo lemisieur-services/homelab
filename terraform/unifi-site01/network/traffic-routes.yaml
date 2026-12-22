@@ -274,6 +274,7 @@ traffic_routes:
       - iot-untrusted
     destination:
       domain:
+        - "20f83058f-frontier.primevideo.com"
         - "aiv-cdn.net"
         - "aiv-delivery.net"
         - "amazonprimevideo.cn"
@@ -282,6 +283,7 @@ traffic_routes:
         - "amazonvideo.cc"
         - "amazonvideo.com"
         - "atv-ps.amazon.com"
+        - "atv-ps.primevideo.com"
         - "avodmp4s3ww-a.akamaihd.net"
         - "d1v5ir2lpwr8os.cloudfront.net"
         - "d22qjgkvxw22r6.cloudfront.net"
@@ -293,6 +295,7 @@ traffic_routes:
         - "images-na.ssl-images-amazon.com"
         - "m.media-amazon.com"
         - "msh.amazon.co.uk"
+        - "na.primevideo.com"
         - "prime-video.com"
         - "primevideo.cc"
         - "primevideo.com"
@@ -302,6 +305,7 @@ traffic_routes:
         - "prod.service.minerva.devices.a2z.com"
         - "pv-cdn.net"
         - "static.siege-amazon.com"
+        - "www.primevideo.com"
   youtube:
     description: "youtube"
     enabled: true
