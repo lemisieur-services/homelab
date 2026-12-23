@@ -43,6 +43,27 @@
 - zone: callhulu.com
   type: Forwarder
   forwarder: 192.168.7.1
+- zone: d16tf39cmx7ftb.cloudfront.net
+  type: Forwarder
+  forwarder: 192.168.7.1
+- zone: d1exoz4a9gw1rj.cloudfront.net
+  type: Forwarder
+  forwarder: 192.168.7.1
+- zone: d28je938im599m.cloudfront.net
+  type: Forwarder
+  forwarder: 192.168.7.1
+- zone: d291fr3eiz7w0m.cloudfront.net
+  type: Forwarder
+  forwarder: 192.168.7.1
+- zone: d351vb1awz0j1y.cloudfront.net
+  type: Forwarder
+  forwarder: 192.168.7.1
+- zone: d3vmyylqfq6t3e.cloudfront.net
+  type: Forwarder
+  forwarder: 192.168.7.1
+- zone: ddrzk9l1602xb.cloudfront.net
+  type: Forwarder
+  forwarder: 192.168.7.1
 - zone: detpress.com
   type: Forwarder
   forwarder: 192.168.7.1
@@ -338,6 +359,12 @@
   type: Forwarder
   forwarder: 192.168.7.1
 - zone: dmed.technology
+  type: Forwarder
+  forwarder: 192.168.7.1
+- zone: dmkux81prelwg.cloudfront.net
+  type: Forwarder
+  forwarder: 192.168.7.1
+- zone: dssedge.com
   type: Forwarder
   forwarder: 192.168.7.1
 - zone: dssott.com
