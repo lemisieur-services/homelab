@@ -10,7 +10,10 @@ sources:
       - aiv-delivery.net
       - atv-ps.amazon.com
       - avodmp4s3ww-a.akamaihd.net
+      - fls-na.amazon.com
+      - llnwd.net
       - m.media-amazon.com
+      - media-amazon.com
     dns_file: terraform/dns/zones/primevideo.yaml
     forwarder: 192.168.7.1
     route_file: terraform/unifi-site01/network/traffic-routes.yaml

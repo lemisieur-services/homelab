@@ -40,6 +40,9 @@
 - zone: dmqdd6hw24ucf.cloudfront.net
   type: Forwarder
   forwarder: 192.168.7.1
+- zone: fls-na.amazon.com
+  type: Forwarder
+  forwarder: 192.168.7.1
 - zone: images-eu.ssl-images-amazon.com
   type: Forwarder
   forwarder: 192.168.7.1
@@ -49,7 +52,13 @@
 - zone: images-na.ssl-images-amazon.com
   type: Forwarder
   forwarder: 192.168.7.1
+- zone: llnwd.net
+  type: Forwarder
+  forwarder: 192.168.7.1
 - zone: m.media-amazon.com
+  type: Forwarder
+  forwarder: 192.168.7.1
+- zone: media-amazon.com
   type: Forwarder
   forwarder: 192.168.7.1
 - zone: msh.amazon.co.uk
