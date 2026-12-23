@@ -22,6 +22,9 @@
 - zone: amazonvideo.com
   type: Forwarder
   forwarder: 192.168.7.1
+- zone: atv-ext.amazon.com
+  type: Forwarder
+  forwarder: 192.168.7.1
 - zone: atv-ps.amazon.com
   type: Forwarder
   forwarder: 192.168.7.1
@@ -29,6 +32,9 @@
   type: Forwarder
   forwarder: 192.168.7.1
 - zone: d1v5ir2lpwr8os.cloudfront.net
+  type: Forwarder
+  forwarder: 192.168.7.1
+- zone: d1xfray82862hr.cloudfront.net
   type: Forwarder
   forwarder: 192.168.7.1
 - zone: d1y002tclu9djj.cloudfront.net
@@ -41,6 +47,9 @@
   type: Forwarder
   forwarder: 192.168.7.1
 - zone: d27xxe7juh1us6.cloudfront.net
+  type: Forwarder
+  forwarder: 192.168.7.1
+- zone: d3196yreox78o9.cloudfront.net
   type: Forwarder
   forwarder: 192.168.7.1
 - zone: dmqdd6hw24ucf.cloudfront.net
@@ -95,5 +104,8 @@
   type: Forwarder
   forwarder: 192.168.7.1
 - zone: static.siege-amazon.com
+  type: Forwarder
+  forwarder: 192.168.7.1
+- zone: vod-dash-pv.amazon.fastly-edge.com
   type: Forwarder
   forwarder: 192.168.7.1

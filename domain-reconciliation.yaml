@@ -9,13 +9,17 @@ sources:
     additional_domains:
       - a257avodhlss3ww-a.akamaihd.net
       - aiv-delivery.net
+      - atv-ext.amazon.com
       - atv-ps.amazon.com
       - avodmp4s3ww-a.akamaihd.net
+      - d1xfray82862hr.cloudfront.net
       - d1y002tclu9djj.cloudfront.net
+      - d3196yreox78o9.cloudfront.net
       - fls-na.amazon.com
       - llnwd.net
       - m.media-amazon.com
       - media-amazon.com
+      - vod-dash-pv.amazon.fastly-edge.com
     dns_file: terraform/dns/zones/primevideo.yaml
     forwarder: 192.168.7.1
     route_file: terraform/unifi-site01/network/traffic-routes.yaml
