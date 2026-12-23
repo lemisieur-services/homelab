@@ -39,6 +39,16 @@ sources:
     route: youtube
   disneyplus:
     url: https://raw.githubusercontent.com/MiranoVerhoef/unifi-external-lists/main/lists/disney.txt
+    additional_domains:
+      - d16tf39cmx7ftb.cloudfront.net
+      - d1exoz4a9gw1rj.cloudfront.net
+      - d28je938im599m.cloudfront.net
+      - d291fr3eiz7w0m.cloudfront.net
+      - d351vb1awz0j1y.cloudfront.net
+      - d3vmyylqfq6t3e.cloudfront.net
+      - ddrzk9l1602xb.cloudfront.net
+      - dmkux81prelwg.cloudfront.net
+      - dssedge.com
     dns_file: terraform/dns/zones/disneyplus.yaml
     forwarder: 192.168.7.1
     route_file: terraform/unifi-site01/network/traffic-routes.yaml
