@@ -7,9 +7,11 @@ sources:
   primevideo:
     url: https://raw.githubusercontent.com/MiranoVerhoef/unifi-external-lists/main/lists/primevideo.txt
     additional_domains:
+      - a257avodhlss3ww-a.akamaihd.net
       - aiv-delivery.net
       - atv-ps.amazon.com
       - avodmp4s3ww-a.akamaihd.net
+      - d1y002tclu9djj.cloudfront.net
       - fls-na.amazon.com
       - llnwd.net
       - m.media-amazon.com

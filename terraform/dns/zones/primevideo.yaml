@@ -1,3 +1,6 @@
+- zone: a257avodhlss3ww-a.akamaihd.net
+  type: Forwarder
+  forwarder: 192.168.7.1
 - zone: aiv-cdn.net
   type: Forwarder
   forwarder: 192.168.7.1
@@ -26,6 +29,9 @@
   type: Forwarder
   forwarder: 192.168.7.1
 - zone: d1v5ir2lpwr8os.cloudfront.net
+  type: Forwarder
+  forwarder: 192.168.7.1
+- zone: d1y002tclu9djj.cloudfront.net
   type: Forwarder
   forwarder: 192.168.7.1
 - zone: d22qjgkvxw22r6.cloudfront.net
