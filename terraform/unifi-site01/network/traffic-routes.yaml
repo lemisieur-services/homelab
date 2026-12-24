@@ -28,7 +28,7 @@ traffic_routes:
       - guest
   disneyplus:
     description: "disneyplus"
-    enabled: true
+    enabled: false
     kill_switch_enabled: false
     network: lab02-udmfiber-01
     source_networks:
@@ -275,7 +275,7 @@ traffic_routes:
         - "wwwhuluplus.com"
   primevideo:
     description: "primevideo"
-    enabled: true
+    enabled: false
     kill_switch_enabled: false
     network: wan1
     source_networks:
@@ -326,7 +326,7 @@ traffic_routes:
         - "www.primevideo.com"
   youtube:
     description: "youtube"
-    enabled: true
+    enabled: false
     kill_switch_enabled: false
     network: wan1
     source_networks:
@@ -520,7 +520,7 @@ traffic_routes:
         - "ytimg.com"
   netflix:
     description: "netflix"
-    enabled: true
+    enabled: false
     kill_switch_enabled: false
     network: wan1
     source_networks:
@@ -554,7 +554,7 @@ traffic_routes:
         - "nflxvideo.net"
   appletvplus:
     description: "appletvplus"
-    enabled: true
+    enabled: false
     kill_switch_enabled: false
     network: wan1
     source_networks:
@@ -572,7 +572,7 @@ traffic_routes:
         - "uts-api.itunes.apple.com"
   applemusic:
     description: "applemusic"
-    enabled: true
+    enabled: false
     kill_switch_enabled: false
     network: wan1
     source_networks:
