@@ -18,7 +18,7 @@ spec:
       path: k8s/traefik/certs
     - chart: uptime-kuma
       repoURL: https://helm.irsigler.cloud
-      targetRevision: 4.2.0
+      targetRevision: 4.3.0
       helm:
         values: |
           volume:
