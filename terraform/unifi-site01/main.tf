@@ -19,7 +19,7 @@ terraform {
     }
     unifi-community = {
       source  = "registry.terraform.io/ubiquiti-community/unifi"
-      version = "0.65.0"
+      version = "0.70.2"
     }
   }
 }
