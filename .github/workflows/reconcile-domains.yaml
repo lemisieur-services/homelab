@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: main # Ensure the workflow checks out the main branch to prevent accidental changes on other branches
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.15'
       - name: Install YAML dependency
