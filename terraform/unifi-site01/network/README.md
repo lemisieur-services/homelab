@@ -95,3 +95,40 @@ tofu import 'unifi_traffic_route.this["iot-updates"]' '<route-id>'
 
 Review the plan before applying, especially route targets, source filters,
 enabled state and kill switch. Removing an entry destroys its managed route.
+
+## Firewall policies and groups
+
+Define reusable address and port groups in `firewall.yaml` under
+`firewall_groups`, and zone-based rules under `firewall_policies`. Group types
+are `address-group` and `port-group`. `source.zone` and `destination.zone` use
+keys from `zones.yaml`; `external` and `vpn` refer to UniFi's built-in zones.
+Endpoint selectors can use `ips`, raw `network_ids`, `client_macs`, `port`,
+or `ip_group`/`port_group` references to keys in `firewall_groups`. Keep port
+values as strings so comma-separated ports and ranges are preserved.
+
+The map key is the stable OpenTofu resource key and is also the default name;
+set `name` only when the controller name differs or collides with another
+policy. Omitted policy values default to `ALLOW`, enabled, return traffic
+enabled, protocol `all`, and the provider's standard `ALL`/`BOTH`/no-logging
+settings. Endpoint target and port matching default to `ANY`; schedule mode
+defaults to `ALWAYS`. Specify only values that differ from these defaults.
+
+`import_id` holds the controller ID for each existing group or custom policy.
+The configuration imports the 56 custom policies and six groups currently
+referenced by them. UniFi's predefined and derived policies, including
+generated return-traffic rules, remain controller-managed.
+
+The core UniFi provider manages firewall groups and policies with a
+`match_ip_sec_type`; the community provider manages the other policies so
+comma-separated port selectors remain intact. Schedules retain the
+controller's date and time fields even when `mode` is `ALWAYS`; do not remove
+those values merely because they appear unused. `network_ids` are raw
+controller IDs, not keys from `subnets.yaml`.
+
+The core provider rejects explicitly configured empty `connection_states` and
+schedule `repeat_on_days` lists, so those empty controller values are retained
+without managing changes to them. The providers also do not expose policy
+ordering or `report_flow` as configurable fields; these remain
+controller-managed. Review the plan before applying, especially policy action,
+zone direction, selectors, enabled state, return-traffic behavior and schedule.
+Removing a policy destroys it; remove references before removing a group.

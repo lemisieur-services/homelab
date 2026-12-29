@@ -39,6 +39,64 @@ locals {
   networks                  = yamldecode(file("${path.module}/network/subnets.yaml")).networks
   zones                     = yamldecode(file("${path.module}/network/zones.yaml")).zones
   traffic_route_definitions = yamldecode(file("${path.module}/network/traffic-routes.yaml")).traffic_routes
+  firewall_definitions      = yamldecode(file("${path.module}/network/firewall.yaml"))
+  firewall_policy_defaults = {
+    action                  = "ALLOW"
+    enabled                 = true
+    create_allow_respond    = true
+    connection_state_type   = "ALL"
+    ip_version              = "BOTH"
+    logging                 = false
+    match_opposite_protocol = false
+    protocol                = "all"
+  }
+  firewall_endpoint_defaults = {
+    matching_target         = "ANY"
+    port_matching_type      = "ANY"
+    match_opposite_ips      = false
+    match_opposite_networks = false
+    match_opposite_ports    = false
+  }
+  firewall_source_defaults = merge(local.firewall_endpoint_defaults, {
+    match_mac = false
+  })
+  firewall_policies = {
+    for key, policy in local.firewall_definitions.firewall_policies : key => merge(
+      local.firewall_policy_defaults,
+      { name = key },
+      policy,
+      {
+        source      = merge(local.firewall_source_defaults, policy.source)
+        destination = merge(local.firewall_endpoint_defaults, policy.destination)
+        schedule = try(policy.schedule, null) == null ? { mode = "ALWAYS" } : merge(
+          { mode = "ALWAYS" },
+          policy.schedule,
+        )
+      },
+    )
+  }
+  firewall_groups = local.firewall_definitions.firewall_groups
+  firewall_zone_names = merge(
+    { for key, zone in local.zones : key => zone.name },
+    {
+      external = "External"
+      vpn      = "Vpn"
+    }
+  )
+  firewall_policy_zone_keys = toset(flatten([
+    for policy in values(local.firewall_policies) : [
+      policy.source.zone,
+      policy.destination.zone,
+    ]
+  ]))
+  firewall_ipsec_policies = {
+    for key, policy in local.firewall_policies : key => policy
+    if try(policy.match_ip_sec_type, null) != null
+  }
+  firewall_community_policies = {
+    for key, policy in local.firewall_policies : key => policy
+    if try(policy.match_ip_sec_type, null) == null
+  }
   traffic_routes = merge(
     { for key, route in local.traffic_route_definitions : key => route if try(route.source_networks, null) == null },
     {
@@ -122,6 +180,189 @@ resource "unifi_firewall_zone" "this" {
       error_message = "Networks listed in a zone must not also specify firewall_zone_id in subnets.yaml."
     }
   }
+}
+
+data "unifi_firewall_zone" "firewall" {
+  provider = unifi-community
+  for_each = local.firewall_policy_zone_keys
+
+  name = local.firewall_zone_names[each.key]
+}
+
+resource "unifi_firewall_group" "this" {
+  for_each = local.firewall_groups
+
+  name    = try(each.value.name, each.key)
+  type    = each.value.type
+  members = each.value.members
+}
+
+resource "unifi_firewall_zone_policy" "ipsec" {
+  for_each = local.firewall_ipsec_policies
+
+  name                      = each.value.name
+  action                    = each.value.action
+  enabled                   = each.value.enabled
+  auto_allow_return_traffic = each.value.create_allow_respond
+  connection_state_type     = each.value.connection_state_type
+  connection_states = length(try(each.value.connection_states, [])) == 0 ? null : (
+    each.value.connection_states
+  )
+  description             = try(each.value.description, null)
+  ip_version              = each.value.ip_version
+  logging                 = each.value.logging
+  match_ip_sec_type       = each.value.match_ip_sec_type
+  match_opposite_protocol = each.value.match_opposite_protocol
+  protocol                = each.value.protocol
+  source = {
+    zone_id                 = data.unifi_firewall_zone.firewall[each.value.source.zone].id
+    client_macs             = try(each.value.source.client_macs, null)
+    ip_group_id             = try(each.value.source.ip_group, null) == null ? null : unifi_firewall_group.this[each.value.source.ip_group].id
+    ips                     = try(each.value.source.ips, null)
+    mac                     = try(each.value.source.mac, null)
+    macs                    = try(each.value.source.macs, null)
+    match_opposite_ips      = each.value.source.match_opposite_ips
+    match_opposite_networks = each.value.source.match_opposite_networks
+    match_opposite_ports    = each.value.source.match_opposite_ports
+    network_ids             = try(each.value.source.network_ids, null)
+    port                    = try(tonumber(each.value.source.port), null)
+    port_group_id           = try(each.value.source.port_group, null) == null ? null : unifi_firewall_group.this[each.value.source.port_group].id
+  }
+  destination = {
+    zone_id                 = data.unifi_firewall_zone.firewall[each.value.destination.zone].id
+    app_category_ids        = try(each.value.destination.app_category_ids, null)
+    app_ids                 = try(each.value.destination.app_ids, null)
+    ip_group_id             = try(each.value.destination.ip_group, null) == null ? null : unifi_firewall_group.this[each.value.destination.ip_group].id
+    ips                     = try(each.value.destination.ips, null)
+    match_opposite_ips      = each.value.destination.match_opposite_ips
+    match_opposite_networks = each.value.destination.match_opposite_networks
+    match_opposite_ports    = each.value.destination.match_opposite_ports
+    network_ids             = try(each.value.destination.network_ids, null)
+    port                    = try(tonumber(each.value.destination.port), null)
+    port_group_id           = try(each.value.destination.port_group, null) == null ? null : unifi_firewall_group.this[each.value.destination.port_group].id
+    regions                 = try(each.value.destination.regions, null)
+    web_domains             = try(each.value.destination.web_domains, null)
+  }
+  schedule = {
+    mode           = each.value.schedule.mode
+    date           = try(each.value.schedule.date, null)
+    date_start     = try(each.value.schedule.date_start, null)
+    date_end       = try(each.value.schedule.date_end, null)
+    repeat_on_days = length(try(each.value.schedule.repeat_on_days, [])) == 0 ? null : each.value.schedule.repeat_on_days
+    time_all_day   = try(each.value.schedule.time_all_day, null)
+    time_from      = try(each.value.schedule.time_range_start, null)
+    time_to        = try(each.value.schedule.time_range_end, null)
+  }
+
+  lifecycle {
+    # The API reports empty lists; the provider rejects explicitly configured empty lists.
+    ignore_changes = [
+      connection_states,
+      schedule.repeat_on_days,
+    ]
+  }
+}
+
+resource "unifi_firewall_policy" "community" {
+  provider = unifi-community
+  for_each = local.firewall_community_policies
+
+  name                    = each.value.name
+  action                  = each.value.action
+  enabled                 = each.value.enabled
+  create_allow_respond    = each.value.create_allow_respond
+  connection_state_type   = each.value.connection_state_type
+  connection_states       = length(try(each.value.connection_states, [])) == 0 ? null : each.value.connection_states
+  description             = try(each.value.description, null)
+  ip_version              = each.value.ip_version
+  logging                 = each.value.logging
+  match_opposite_protocol = each.value.match_opposite_protocol
+  protocol                = each.value.protocol
+  source = {
+    zone_id                 = data.unifi_firewall_zone.firewall[each.value.source.zone].id
+    matching_target         = each.value.source.matching_target
+    client_macs             = try(each.value.source.client_macs, null)
+    ip_group_id             = try(each.value.source.ip_group, null) == null ? null : unifi_firewall_group.this[each.value.source.ip_group].id
+    ips                     = try(each.value.source.ips, null)
+    mac                     = try(each.value.source.mac, null)
+    macs                    = try(each.value.source.macs, null)
+    match_mac               = each.value.source.match_mac
+    network_ids             = try(each.value.source.network_ids, null)
+    port                    = try(each.value.source.port, null)
+    port_group_id           = try(each.value.source.port_group, null) == null ? null : unifi_firewall_group.this[each.value.source.port_group].id
+    port_matching_type      = each.value.source.port_matching_type
+    match_opposite_ips      = each.value.source.match_opposite_ips
+    match_opposite_networks = each.value.source.match_opposite_networks
+    match_opposite_ports    = each.value.source.match_opposite_ports
+  }
+  destination = {
+    zone_id                 = data.unifi_firewall_zone.firewall[each.value.destination.zone].id
+    matching_target         = each.value.destination.matching_target
+    app_category_ids        = try(each.value.destination.app_category_ids, null)
+    app_ids                 = try(each.value.destination.app_ids, null)
+    ip_group_id             = try(each.value.destination.ip_group, null) == null ? null : unifi_firewall_group.this[each.value.destination.ip_group].id
+    ips                     = try(each.value.destination.ips, null)
+    network_ids             = try(each.value.destination.network_ids, null)
+    port                    = try(each.value.destination.port, null)
+    port_group_id           = try(each.value.destination.port_group, null) == null ? null : unifi_firewall_group.this[each.value.destination.port_group].id
+    port_matching_type      = each.value.destination.port_matching_type
+    match_opposite_ips      = each.value.destination.match_opposite_ips
+    match_opposite_networks = each.value.destination.match_opposite_networks
+    match_opposite_ports    = each.value.destination.match_opposite_ports
+    regions                 = try(each.value.destination.regions, null)
+    web_domains             = try(each.value.destination.web_domains, null)
+  }
+  schedule = {
+    mode           = each.value.schedule.mode
+    date           = try(each.value.schedule.date, null)
+    date_start     = try(each.value.schedule.date_start, null)
+    date_end       = try(each.value.schedule.date_end, null)
+    repeat_on_days = length(try(each.value.schedule.repeat_on_days, [])) == 0 ? null : each.value.schedule.repeat_on_days
+    time = (
+      try(each.value.schedule.time_all_day, null) == null &&
+      try(each.value.schedule.time_range_start, null) == null &&
+      try(each.value.schedule.time_range_end, null) == null
+      ) ? null : {
+      all_day = try(each.value.schedule.time_all_day, null)
+      range = (
+        try(each.value.schedule.time_range_start, null) == null &&
+        try(each.value.schedule.time_range_end, null) == null
+        ) ? null : {
+        start = try(each.value.schedule.time_range_start, null)
+        end   = try(each.value.schedule.time_range_end, null)
+      }
+    }
+  }
+}
+
+import {
+  for_each = {
+    for key, group in local.firewall_groups : key => group
+    if try(group.import_id, null) != null
+  }
+
+  to = unifi_firewall_group.this[each.key]
+  id = "default:${each.value.import_id}"
+}
+
+import {
+  for_each = {
+    for key, policy in local.firewall_ipsec_policies : key => policy
+    if try(policy.import_id, null) != null
+  }
+
+  to = unifi_firewall_zone_policy.ipsec[each.key]
+  id = "default:${each.value.import_id}"
+}
+
+import {
+  for_each = {
+    for key, policy in local.firewall_community_policies : key => policy
+    if try(policy.import_id, null) != null
+  }
+
+  to = unifi_firewall_policy.community[each.key]
+  id = each.value.import_id
 }
 
 resource "unifi_traffic_route" "this" {
