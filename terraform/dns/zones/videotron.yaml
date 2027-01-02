@@ -40,6 +40,27 @@
 - zone: collector.pabs.comcast.com
   type: Forwarder
   forwarder: 192.168.7.1
+- zone: xtvapi.cloudtv.comcast.net
+  type: Forwarder
+  forwarder: 192.168.7.1
+- zone: xfinityapi-production.r53.aae.comcast.net
+  type: Forwarder
+  forwarder: 192.168.7.1
+- zone: xfinityapi-tango-production-active.r53.aae.comcast.net
+  type: Forwarder
+  forwarder: 192.168.7.1
+- zone: xfinityapi-tango-production-aws-us-east-2-active.r53.aae.comcast.net
+  type: Forwarder
+  forwarder: 192.168.7.1
+- zone: xfinityapi-tango-production-aws-us-east-2-green.r53.aae.comcast.net
+  type: Forwarder
+  forwarder: 192.168.7.1
+- zone: mds.vl.comcast.net
+  type: Forwarder
+  forwarder: 192.168.7.1
+- zone: merlin-playtimeservice-prod.codebig2.net
+  type: Forwarder
+  forwarder: 192.168.7.1
 - zone: cdn.quebecorhub.com
   type: Forwarder
   forwarder: 192.168.7.1
