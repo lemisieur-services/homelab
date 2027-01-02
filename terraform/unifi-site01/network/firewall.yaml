@@ -1,0 +1,674 @@
+firewall_groups:
+  device-allyx:
+    import_id: "97de23b4-4703-4a3c-a961-07d54e003089"
+    type: "address-group"
+    members:
+      - "192.168.5.17"
+      - "192.168.5.189"
+  device-k8s-ctrl:
+    import_id: "b71e25b1-cf95-45cf-83fc-fd4d06871334"
+    type: "address-group"
+    members:
+      - "192.168.7.179"
+      - "192.168.7.115"
+      - "192.168.7.10"
+  device-k8s-worker:
+    import_id: "e3f04811-91f4-4a84-bb87-8472d7c1a180"
+    type: "address-group"
+    members:
+      - "192.168.7.252"
+      - "192.168.7.41"
+  device-nas:
+    import_id: "2a6931ae-8f6a-4ea2-8858-b2bd61f77024"
+    type: "address-group"
+    members:
+      - "192.168.6.90"
+      - "10.0.1.167"
+  port-web:
+    import_id: "a78c5369-0686-41ba-84ed-338569895a9d"
+    type: "port-group"
+    members:
+      - "443"
+      - "80"
+  service-dns:
+    import_id: "ca64a48e-f35a-4580-8332-52850676e1cb"
+    type: "address-group"
+    members:
+      - "192.168.7.27"
+      - "192.168.7.155"
+      - "192.168.7.4"
+firewall_policies:
+  allow-allyx-to-nas:
+    import_id: "56b717a8-919d-4bdc-bf3c-2684daab8705"
+    source:
+      zone: "untrusted"
+      matching_target: "IP"
+      ip_group: "device-allyx"
+    destination:
+      zone: "data"
+      matching_target: "IP"
+      ip_group: "device-nas"
+      port: "445"
+      port_matching_type: "SPECIFIC"
+  allow-appletv-to-cameras:
+    import_id: "ed3fc62c-7997-471b-b23f-4a2d2d3df428"
+    match_ip_sec_type: "MATCH_NON_IP_SEC"
+    schedule:
+      date: "2026-06-30"
+      date_start: "2026-06-30"
+      date_end: "2026-07-01"
+      time_range_start: "09:00"
+      time_range_end: "12:00"
+    source:
+      zone: "untrusted"
+      matching_target: "CLIENT"
+      client_macs:
+        - "6c:4a:85:38:05:1f"
+        - "a8:51:ab:96:4e:fd"
+        - "64:d2:c4:b9:ca:41"
+    destination:
+      zone: "cameras"
+  allow-appletv-to-trusted:
+    import_id: "f78467c7-8a13-4e6e-b459-cf0e62484f65"
+    source:
+      zone: "untrusted"
+      matching_target: "CLIENT"
+      client_macs:
+        - "a8:51:ab:96:4e:fd"
+        - "6c:4a:85:38:05:1f"
+        - "64:d2:c4:b9:ca:41"
+    destination:
+      zone: "trusted"
+  allow-cameras-to-dns:
+    import_id: "ddf0fe52-fa69-4764-aa0e-7cdadba4fd2b"
+    source:
+      zone: "cameras"
+    destination:
+      zone: "services"
+      matching_target: "IP"
+      ip_group: "service-dns"
+      port: "53"
+      port_matching_type: "SPECIFIC"
+  allow-data-to-dns:
+    import_id: "7808ee9b-ed3e-4bf1-8d4d-72ddd5556a03"
+    source:
+      zone: "data"
+    destination:
+      zone: "services"
+      matching_target: "IP"
+      ip_group: "service-dns"
+      port: "53"
+      port_matching_type: "SPECIFIC"
+  allow-data-to-site02:
+    import_id: "bfd5f5a0-2a7a-4c91-9832-570709b7149c"
+    source:
+      zone: "data"
+    destination:
+      zone: "vpn"
+      matching_target: "NETWORK"
+      network_ids:
+        - "783f41dd-b95f-4f04-871b-0413aa454566"
+      port: "445"
+      port_matching_type: "SPECIFIC"
+  allow-default-to-pbs:
+    import_id: "5ea1e320-8381-404c-9728-9d5a25295901"
+    source:
+      zone: "internal"
+    destination:
+      zone: "services"
+      matching_target: "IP"
+      ips:
+        - "192.168.7.95"
+  allow-ha-to-ryze:
+    import_id: "7cd68e3b-1157-45e6-8eb9-2ddb28896e9f"
+    match_ip_sec_type: "MATCH_NON_IP_SEC"
+    schedule:
+      date: "2026-02-07"
+      date_start: "2026-02-07"
+      date_end: "2026-02-07"
+      time_range_start: "09:00"
+      time_range_end: "12:00"
+    source:
+      zone: "services"
+      matching_target: "CLIENT"
+      client_macs:
+        - "02:55:f8:3b:69:fe"
+    destination:
+      zone: "untrusted"
+      matching_target: "IP"
+      ips:
+        - "192.168.5.148"
+  allow-ha-to-untrusted:
+    import_id: "6fd1e74b-8801-4351-b181-cb2c368ac8cd"
+    match_ip_sec_type: "MATCH_NON_IP_SEC"
+    schedule:
+      date: "2026-02-07"
+      date_start: "2026-02-07"
+      date_end: "2026-02-07"
+      time_range_start: "09:00"
+      time_range_end: "12:00"
+    source:
+      zone: "services"
+      matching_target: "CLIENT"
+      client_macs:
+        - "02:55:f8:3b:69:fe"
+    destination:
+      zone: "untrusted"
+  allow-homekit-to-cameras:
+    import_id: "f00f8eb2-b66f-417d-a71e-168d83588367"
+    source:
+      zone: "untrusted"
+      matching_target: "CLIENT"
+      client_macs:
+        - "a8:51:ab:96:4e:fd"
+        - "6c:4a:85:38:05:1f"
+        - "64:d2:c4:b9:ca:41"
+        - "ae:bc:b5:e3:a7:e5"
+        - "ac:bc:b5:e3:a7:e4"
+        - "ac:bc:b5:e3:7e:c7"
+        - "94:ea:32:a7:1d:22"
+        - "94:ea:32:b3:28:22"
+        - "94:ea:32:97:30:7b"
+        - "94:ea:32:9d:9a:9a"
+        - "94:ea:32:85:91:77"
+        - "94:ea:32:97:93:1a"
+        - "94:ea:32:8c:2d:7f"
+    destination:
+      zone: "cameras"
+  allow-homekit-to-services:
+    import_id: "09d5439a-663e-4ef9-b205-ed140c61ac23"
+    source:
+      zone: "untrusted"
+      matching_target: "CLIENT"
+      client_macs:
+        - "a8:51:ab:96:4e:fd"
+        - "6c:4a:85:38:05:1f"
+        - "64:d2:c4:b9:ca:41"
+        - "94:ea:32:97:93:1a"
+        - "94:ea:32:97:30:7b"
+        - "94:ea:32:9d:9a:9a"
+        - "94:ea:32:8c:2d:7f"
+        - "ae:bc:b5:e3:a7:e5"
+        - "94:ea:32:85:91:77"
+        - "ac:bc:b5:e3:a7:e4"
+        - "ac:bc:b5:e3:7e:c7"
+    destination:
+      zone: "services"
+  allow-internal-to-dns:
+    import_id: "4f9b635f-233f-4634-aa7b-4e2d2e6e275d"
+    source:
+      zone: "internal"
+    destination:
+      zone: "services"
+      matching_target: "IP"
+      ip_group: "service-dns"
+      port: "53"
+      port_matching_type: "SPECIFIC"
+  allow-internal-to-proxy:
+    import_id: "8e5142a2-37a4-44d7-8d0e-6c74e83a7547"
+    source:
+      zone: "internal"
+    destination:
+      zone: "proxy"
+  allow-internal-to-services:
+    import_id: "4b7709e5-63e9-44f5-8bde-e85951afb3f0"
+    source:
+      zone: "internal"
+    destination:
+      zone: "services"
+  allow-internal-to-vpn:
+    import_id: "25af9953-3553-4e75-8c79-f99767e76fcd"
+    create_allow_respond: false
+    match_ip_sec_type: "MATCH_NON_IP_SEC"
+    schedule:
+      date: "2026-06-21"
+      date_start: "2026-06-21"
+      date_end: "2026-06-22"
+      time_range_start: "09:00"
+      time_range_end: "12:00"
+    source:
+      zone: "internal"
+    destination:
+      zone: "vpn"
+  allow-k8sctrl-to-data:
+    import_id: "39714a13-2799-4445-97b1-dd592005e49b"
+    source:
+      zone: "services"
+      matching_target: "IP"
+      ip_group: "device-k8s-ctrl"
+    destination:
+      zone: "internal"
+      matching_target: "IP"
+      ips:
+        - "192.168.6.0/24"
+      port: "2049"
+      port_matching_type: "SPECIFIC"
+  allow-k8sworker-to-data:
+    import_id: "6a537759-6e4c-4b12-8912-eb84b777c9c7"
+    source:
+      zone: "services"
+      matching_target: "IP"
+      ip_group: "device-k8s-worker"
+    destination:
+      zone: "internal"
+      matching_target: "IP"
+      ips:
+        - "192.168.6.0/24"
+      port: "2049"
+      port_matching_type: "SPECIFIC"
+  allow-milo-to-nas:
+    import_id: "a6282945-6016-4ab4-8994-d44b26e3c636"
+    source:
+      zone: "services"
+      matching_target: "CLIENT"
+      client_macs:
+        - "18:4a:53:17:a5:3c"
+    destination:
+      zone: "internal"
+      matching_target: "IP"
+      ips:
+        - "192.168.6.90"
+      port: "445"
+      port_matching_type: "SPECIFIC"
+  allow-pbs-to-data-data:
+    import_id: "588cf933-a5fd-493d-abb4-a616342b768b"
+    name: "allow-pbs-to-data"
+    match_ip_sec_type: "MATCH_NON_IP_SEC"
+    schedule:
+      date: "2026-06-28"
+      date_start: "2026-06-28"
+      date_end: "2026-06-29"
+      time_range_start: "09:00"
+      time_range_end: "12:00"
+    source:
+      zone: "services"
+      matching_target: "CLIENT"
+      client_macs:
+        - "bc:24:11:d1:fd:76"
+    destination:
+      zone: "data"
+      port: "445"
+      port_matching_type: "SPECIFIC"
+  allow-pbs-to-data-internal:
+    import_id: "92151904-8db3-43dd-8aa4-563110b08ed8"
+    name: "allow-pbs-to-data"
+    source:
+      zone: "services"
+      matching_target: "CLIENT"
+      client_macs:
+        - "bc:24:11:d1:fd:76"
+    destination:
+      zone: "internal"
+      matching_target: "IP"
+      ips:
+        - "192.168.6.0/24"
+      port: "445"
+      port_matching_type: "SPECIFIC"
+  allow-portainer-to-site02cgmax:
+    import_id: "d6e93a8c-ad71-474e-88ec-f01574aef84f"
+    source:
+      zone: "services"
+      matching_target: "CLIENT"
+      client_macs:
+        - "bc:24:11:10:97:78"
+    destination:
+      zone: "vpn"
+      matching_target: "IP"
+      ips:
+        - "10.0.0.1/32"
+      port: "443"
+      port_matching_type: "SPECIFIC"
+  allow-proxy-to-cameras:
+    import_id: "b87da14d-a132-4138-a043-f374aa693e2d"
+    source:
+      zone: "proxy"
+    destination:
+      zone: "cameras"
+      port: "443,5000"
+      port_matching_type: "SPECIFIC"
+  allow-proxy-to-data:
+    import_id: "4d903b66-d187-4ee0-ab4b-c381a0584a6e"
+    source:
+      zone: "proxy"
+    destination:
+      zone: "data"
+      port: "2049,445"
+      port_matching_type: "SPECIFIC"
+  allow-proxy-to-dns:
+    import_id: "8ef3348c-954a-4d07-a2b3-c77d2844465a"
+    source:
+      zone: "proxy"
+    destination:
+      zone: "services"
+      matching_target: "IP"
+      ip_group: "service-dns"
+      port: "53"
+      port_matching_type: "SPECIFIC"
+  allow-proxy-to-management:
+    import_id: "9e1634ba-ca6b-4768-b0a7-f687f35e06e4"
+    source:
+      zone: "proxy"
+    destination:
+      zone: "internal"
+      port: "443,8005"
+      port_matching_type: "SPECIFIC"
+  allow-proxy-to-nas01:
+    import_id: "3be9374f-f2e9-46ba-8ef9-b9609ef4959d"
+    source:
+      zone: "proxy"
+    destination:
+      zone: "internal"
+      matching_target: "IP"
+      ips:
+        - "192.168.6.90/32"
+  allow-proxy-to-printer:
+    import_id: "20ba4674-c19b-451c-a3e4-1df2dbff71c6"
+    match_ip_sec_type: "MATCH_NON_IP_SEC"
+    schedule:
+      date: "2026-06-28"
+      date_start: "2026-06-28"
+      date_end: "2026-06-29"
+      time_range_start: "09:00"
+      time_range_end: "12:00"
+    source:
+      zone: "proxy"
+    destination:
+      zone: "trusted"
+      matching_target: "IP"
+      ips:
+        - "192.168.9.221"
+      port: "80"
+      port_matching_type: "SPECIFIC"
+  allow-proxy-to-services:
+    import_id: "1897632f-3487-4500-ac3e-39c1d971aef1"
+    source:
+      zone: "proxy"
+    destination:
+      zone: "services"
+  allow-proxy-to-site02:
+    import_id: "f60fbce2-f3ba-498b-bf1b-d82c4165470f"
+    enabled: false
+    source:
+      zone: "proxy"
+    destination:
+      zone: "vpn"
+      matching_target: "NETWORK"
+      port: "445,443"
+      port_matching_type: "SPECIFIC"
+  allow-proxy-to-site02cgmax:
+    import_id: "9e49666c-9c72-4210-bc44-782a8c4c35c5"
+    source:
+      zone: "proxy"
+    destination:
+      zone: "vpn"
+      port: "443"
+      port_matching_type: "SPECIFIC"
+  allow-proxy-to-untrusted:
+    import_id: "a9769007-ce5d-430c-b158-670523c1ebcd"
+    source:
+      zone: "proxy"
+    destination:
+      zone: "untrusted"
+  allow-pve-to-data:
+    import_id: "4c69dae8-bd40-4750-b1e4-212f83f27a98"
+    source:
+      zone: "internal"
+      matching_target: "CLIENT"
+      client_macs:
+        - "58:47:ca:7c:73:c9"
+        - "38:05:25:31:5b:3a"
+    destination:
+      zone: "data"
+  allow-scrypted-to-cameras:
+    import_id: "a97c92d1-030b-45f8-ad95-7cdf4eabadd3"
+    source:
+      zone: "untrusted"
+      matching_target: "CLIENT"
+      client_macs:
+        - "bc:24:11:b8:d3:9f"
+    destination:
+      zone: "cameras"
+  allow-services-to-applecache:
+    import_id: "cef23515-b98b-4eaf-b97f-9505a2fe0f75"
+    action: "BLOCK"
+    create_allow_respond: false
+    source:
+      zone: "services"
+    destination:
+      zone: "services"
+      matching_target: "IP"
+      ips:
+        - "192.168.7.54"
+      port: "50000"
+      port_matching_type: "SPECIFIC"
+  allow-services-to-nas:
+    import_id: "d6fd70d6-428d-4096-904d-d4b759f8a1e4"
+    source:
+      zone: "services"
+    destination:
+      zone: "data"
+      port: "445,443,2049"
+      port_matching_type: "SPECIFIC"
+  allow-services-to-proxy:
+    import_id: "827f74da-5f59-4ffa-bc82-414041e49eec"
+    source:
+      zone: "services"
+    destination:
+      zone: "proxy"
+  allow-services-to-untrusted:
+    import_id: "ed93b7ef-7020-488d-bc31-f84073288544"
+    source:
+      zone: "services"
+    destination:
+      zone: "untrusted"
+  allow-trusted-to-cameras:
+    import_id: "6c6fbfcd-9f9b-4ab9-9434-ee17bcca172d"
+    match_ip_sec_type: "MATCH_NON_IP_SEC"
+    schedule:
+      date: "2026-06-30"
+      date_start: "2026-06-30"
+      date_end: "2026-07-01"
+      time_range_start: "09:00"
+      time_range_end: "12:00"
+    source:
+      zone: "trusted"
+    destination:
+      zone: "cameras"
+  allow-trusted-to-data:
+    import_id: "2319832b-89ee-454d-834e-bfd57b456a67"
+    match_ip_sec_type: "MATCH_NON_IP_SEC"
+    schedule:
+      date: "2026-06-20"
+      date_start: "2026-06-20"
+      date_end: "2026-06-21"
+      time_range_start: "09:00"
+      time_range_end: "12:00"
+    source:
+      zone: "trusted"
+    destination:
+      zone: "data"
+  allow-trusted-to-dns:
+    import_id: "d024689f-404c-402a-8d1c-b770b79e85de"
+    source:
+      zone: "trusted"
+    destination:
+      zone: "services"
+      matching_target: "IP"
+      ip_group: "service-dns"
+      port: "53"
+      port_matching_type: "SPECIFIC"
+  allow-trusted-to-proxy:
+    import_id: "ab015247-7870-4ad2-8b2a-26d84a1dd1ee"
+    source:
+      zone: "trusted"
+    destination:
+      zone: "proxy"
+  allow-trusted-to-pve:
+    import_id: "f23563e4-b270-4527-9fed-09e10ca959d1"
+    match_ip_sec_type: "MATCH_NON_IP_SEC"
+    schedule:
+      date: "2026-06-26"
+      date_start: "2026-06-26"
+      date_end: "2026-06-27"
+      time_range_start: "09:00"
+      time_range_end: "12:00"
+    source:
+      zone: "trusted"
+    destination:
+      zone: "internal"
+  allow-trusted-to-services:
+    import_id: "f3ba605d-de33-4f56-b7af-f8254dda5d0c"
+    source:
+      zone: "trusted"
+    destination:
+      zone: "services"
+  allow-trusted-to-site02:
+    import_id: "b4c143b2-bf76-470a-b1df-59cc579c8362"
+    source:
+      zone: "trusted"
+    destination:
+      zone: "vpn"
+      matching_target: "NETWORK"
+      network_ids:
+        - "783f41dd-b95f-4f04-871b-0413aa454566"
+  allow-trusted-to-untrusted:
+    import_id: "e8b8f1ee-e568-443b-981b-6185c3e2b1fd"
+    source:
+      zone: "trusted"
+    destination:
+      zone: "untrusted"
+  allow-untrusted-to-applecache:
+    import_id: "13bd4e5f-749d-488c-a7c4-b2a941e0140e"
+    source:
+      zone: "untrusted"
+    destination:
+      zone: "services"
+      matching_target: "IP"
+      ips:
+        - "192.168.7.54"
+      port: "50000"
+      port_matching_type: "SPECIFIC"
+  allow-untrusted-to-dns:
+    import_id: "6f7b976c-2b94-416a-aad2-c97597285f10"
+    source:
+      zone: "untrusted"
+    destination:
+      zone: "services"
+      matching_target: "IP"
+      ip_group: "service-dns"
+      port: "53"
+      port_matching_type: "SPECIFIC"
+  allow-untrusted-to-site02:
+    import_id: "06411f6f-2f9e-4543-82c7-b207b1fab595"
+    enabled: false
+    source:
+      zone: "untrusted"
+    destination:
+      zone: "vpn"
+  allow-vpn-to-data:
+    import_id: "79f7c138-bc16-44f7-9218-8dcec0a6b06d"
+    source:
+      zone: "vpn"
+      matching_target: "NETWORK"
+      network_ids:
+        - "3c4ae461-26d1-49c7-88b0-4ee84eb8b882"
+    destination:
+      zone: "data"
+      port: "443,445,139"
+      port_matching_type: "SPECIFIC"
+  allow-vpn-to-dns:
+    import_id: "77b84da3-bca3-44d6-8d82-e6307a51eaed"
+    source:
+      zone: "vpn"
+    destination:
+      zone: "services"
+      matching_target: "IP"
+      ip_group: "service-dns"
+      port: "53"
+      port_matching_type: "SPECIFIC"
+  allow-vpn-to-macmini:
+    import_id: "604e6296-a8d1-4202-90d6-59d316af61d3"
+    source:
+      zone: "vpn"
+      matching_target: "NETWORK"
+      network_ids:
+        - "3c4ae461-26d1-49c7-88b0-4ee84eb8b882"
+    destination:
+      zone: "trusted"
+      matching_target: "IP"
+      ips:
+        - "192.168.9.78"
+      port: "5900"
+      port_matching_type: "SPECIFIC"
+  allow-vpn-to-site02:
+    import_id: "e99080dd-8e50-4098-86d3-994b6193fe0d"
+    enabled: false
+    source:
+      zone: "vpn"
+      matching_target: "NETWORK"
+      network_ids:
+        - "3c4ae461-26d1-49c7-88b0-4ee84eb8b882"
+    destination:
+      zone: "vpn"
+      matching_target: "NETWORK"
+  allow-vpn-to-traefik:
+    import_id: "5170cc55-4ccc-4894-9c7e-893d01a13372"
+    source:
+      zone: "vpn"
+      matching_target: "NETWORK"
+      network_ids:
+        - "3c4ae461-26d1-49c7-88b0-4ee84eb8b882"
+        - "d04b73a3-71ef-4a6a-99b7-68c1b2efa55e"
+    destination:
+      zone: "services"
+      matching_target: "IP"
+      port_group: "port-web"
+      ips:
+        - "192.168.7.242"
+      port_matching_type: "OBJECT"
+  allow-vpn_travel-to-data:
+    import_id: "80e0c3dc-b2c7-4e06-a2aa-446480559f1c"
+    source:
+      zone: "vpn"
+      matching_target: "NETWORK"
+      network_ids:
+        - "d04b73a3-71ef-4a6a-99b7-68c1b2efa55e"
+    destination:
+      zone: "data"
+      port: "443,445"
+      port_matching_type: "SPECIFIC"
+  block-cameras-to-internet:
+    import_id: "9a17cf76-20db-4762-955e-e635d6776871"
+    action: "BLOCK"
+    create_allow_respond: false
+    match_ip_sec_type: "MATCH_NON_IP_SEC"
+    schedule:
+      date: "2025-08-21"
+      date_start: "2025-08-21"
+      date_end: "2025-08-21"
+      time_range_start: "09:00"
+      time_range_end: "12:00"
+    source:
+      zone: "cameras"
+    destination:
+      zone: "external"
+  block-kvm-to-internet:
+    import_id: "c9c0ac85-cc55-42cb-82b9-382a5e32e38d"
+    action: "BLOCK"
+    create_allow_respond: false
+    match_ip_sec_type: "MATCH_NON_IP_SEC"
+    schedule:
+      date: "2025-12-08"
+      date_start: "2025-12-08"
+      date_end: "2025-12-08"
+      time_range_start: "09:00"
+      time_range_end: "12:00"
+    source:
+      zone: "services"
+      matching_target: "CLIENT"
+      client_macs:
+        - "94:83:c4:bb:14:7b"
+        - "94:83:c4:bb:14:01"
+        - "94:83:c4:bb:14:78"
+    destination:
+      zone: "external"
