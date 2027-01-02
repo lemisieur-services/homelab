@@ -633,6 +633,13 @@ traffic_routes:
         - "tr.vl-cdvr-hahd.cdnsrv.videotron.ca"
         - "vl-mq-cdnec001.vl-tve-linear-mdhd-mdhd-hd.cdnsrv.videotron.ca"
         - "collector.pabs.comcast.com"
+        - "xtvapi.cloudtv.comcast.net"
+        - "xfinityapi-production.r53.aae.comcast.net"
+        - "xfinityapi-tango-production-active.r53.aae.comcast.net"
+        - "xfinityapi-tango-production-aws-us-east-2-active.r53.aae.comcast.net"
+        - "xfinityapi-tango-production-aws-us-east-2-green.r53.aae.comcast.net"
+        - "mds.vl.comcast.net"
+        - "merlin-playtimeservice-prod.codebig2.net"
         - "cdn.quebecorhub.com"
         # Assumed QN CDN hosts 001-050 for both linear stream variants.
         - "vl-qn-cdnec001.vl-tve-linear-mdhd-mdhd-hd.cdnsrv.videotron.ca"

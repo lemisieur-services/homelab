@@ -122,6 +122,13 @@ run "traffic_routes" {
     condition = alltrue([
       for network in ["trusted", "iot-untrusted"] :
       contains(unifi_traffic_route.this["videotron-${network}"].destination.domain, "collector.pabs.comcast.com") &&
+      contains(unifi_traffic_route.this["videotron-${network}"].destination.domain, "xtvapi.cloudtv.comcast.net") &&
+      contains(unifi_traffic_route.this["videotron-${network}"].destination.domain, "xfinityapi-production.r53.aae.comcast.net") &&
+      contains(unifi_traffic_route.this["videotron-${network}"].destination.domain, "xfinityapi-tango-production-active.r53.aae.comcast.net") &&
+      contains(unifi_traffic_route.this["videotron-${network}"].destination.domain, "xfinityapi-tango-production-aws-us-east-2-active.r53.aae.comcast.net") &&
+      contains(unifi_traffic_route.this["videotron-${network}"].destination.domain, "xfinityapi-tango-production-aws-us-east-2-green.r53.aae.comcast.net") &&
+      contains(unifi_traffic_route.this["videotron-${network}"].destination.domain, "mds.vl.comcast.net") &&
+      contains(unifi_traffic_route.this["videotron-${network}"].destination.domain, "merlin-playtimeservice-prod.codebig2.net") &&
       contains(unifi_traffic_route.this["videotron-${network}"].destination.domain, "cdn.quebecorhub.com") &&
       alltrue(flatten([
         for stream in ["mdhd-mdhd", "hahd-hahd"] : [
