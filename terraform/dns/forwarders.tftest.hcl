@@ -39,6 +39,7 @@ run "forwarder_zone" {
         "analytics.xcal.tv",
         "easws-vl.gslb2.comcast.com",
         "collector.pabs.comcast.com",
+        "cdn.quebecorhub.com",
         "edge.myriad-gn-xcr.xcr.comcast.net",
         "prod.bestie.comcast.com",
         "bestie.p.use1.janus.comcast.com",

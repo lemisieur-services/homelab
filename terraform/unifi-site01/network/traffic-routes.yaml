@@ -633,6 +633,7 @@ traffic_routes:
         - "tr.vl-cdvr-hahd.cdnsrv.videotron.ca"
         - "vl-mq-cdnec001.vl-tve-linear-mdhd-mdhd-hd.cdnsrv.videotron.ca"
         - "collector.pabs.comcast.com"
+        - "cdn.quebecorhub.com"
         # Assumed QN CDN hosts 001-050 for both linear stream variants.
         - "vl-qn-cdnec001.vl-tve-linear-mdhd-mdhd-hd.cdnsrv.videotron.ca"
         - "vl-qn-cdnec002.vl-tve-linear-mdhd-mdhd-hd.cdnsrv.videotron.ca"

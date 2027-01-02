@@ -40,6 +40,9 @@
 - zone: collector.pabs.comcast.com
   type: Forwarder
   forwarder: 192.168.7.1
+- zone: cdn.quebecorhub.com
+  type: Forwarder
+  forwarder: 192.168.7.1
 # Assumed QN CDN hosts 001-050 for both linear stream variants.
 - zone: vl-qn-cdnec001.vl-tve-linear-mdhd-mdhd-hd.cdnsrv.videotron.ca
   type: Forwarder

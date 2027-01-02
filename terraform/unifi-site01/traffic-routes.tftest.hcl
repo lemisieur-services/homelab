@@ -122,6 +122,7 @@ run "traffic_routes" {
     condition = alltrue([
       for network in ["trusted", "iot-untrusted"] :
       contains(unifi_traffic_route.this["videotron-${network}"].destination.domain, "collector.pabs.comcast.com") &&
+      contains(unifi_traffic_route.this["videotron-${network}"].destination.domain, "cdn.quebecorhub.com") &&
       alltrue(flatten([
         for stream in ["mdhd-mdhd", "hahd-hahd"] : [
           for number in range(1, 51) :
