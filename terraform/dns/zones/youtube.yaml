@@ -25,6 +25,9 @@
 - zone: i.ytimg.com
   type: Forwarder
   forwarder: 192.168.7.1
+- zone: jnn-pa.googleapis.com
+  type: Forwarder
+  forwarder: 192.168.7.1
 - zone: ssl.gstatic.com
   type: Forwarder
   forwarder: 192.168.7.1
@@ -115,6 +118,9 @@
 - zone: youtube.co.in
   type: Forwarder
   forwarder: 192.168.7.1
+- zone: youtube.co.it
+  type: Forwarder
+  forwarder: 192.168.7.1
 - zone: youtube.co.jp
   type: Forwarder
   forwarder: 192.168.7.1
@@ -127,7 +133,19 @@
 - zone: youtube.co.ma
   type: Forwarder
   forwarder: 192.168.7.1
+- zone: youtube.co.me
+  type: Forwarder
+  forwarder: 192.168.7.1
+- zone: youtube.co.ni
+  type: Forwarder
+  forwarder: 192.168.7.1
+- zone: youtube.co.nl
+  type: Forwarder
+  forwarder: 192.168.7.1
 - zone: youtube.co.nz
+  type: Forwarder
+  forwarder: 192.168.7.1
+- zone: youtube.co.rs
   type: Forwarder
   forwarder: 192.168.7.1
 - zone: youtube.co.th
@@ -181,6 +199,9 @@
 - zone: youtube.com.co
   type: Forwarder
   forwarder: 192.168.7.1
+- zone: youtube.com.cy
+  type: Forwarder
+  forwarder: 192.168.7.1
 - zone: youtube.com.do
   type: Forwarder
   forwarder: 192.168.7.1
@@ -218,6 +239,9 @@
   type: Forwarder
   forwarder: 192.168.7.1
 - zone: youtube.com.jo
+  type: Forwarder
+  forwarder: 192.168.7.1
+- zone: youtube.com.kh
   type: Forwarder
   forwarder: 192.168.7.1
 - zone: youtube.com.kw
@@ -316,6 +340,9 @@
 - zone: youtube.dk
   type: Forwarder
   forwarder: 192.168.7.1
+- zone: youtube.ec
+  type: Forwarder
+  forwarder: 192.168.7.1
 - zone: youtube.ee
   type: Forwarder
   forwarder: 192.168.7.1
@@ -343,10 +370,16 @@
 - zone: youtube.hk
   type: Forwarder
   forwarder: 192.168.7.1
+- zone: youtube.hn
+  type: Forwarder
+  forwarder: 192.168.7.1
 - zone: youtube.hr
   type: Forwarder
   forwarder: 192.168.7.1
 - zone: youtube.hu
+  type: Forwarder
+  forwarder: 192.168.7.1
+- zone: youtube.id
   type: Forwarder
   forwarder: 192.168.7.1
 - zone: youtube.ie
@@ -377,6 +410,9 @@
   type: Forwarder
   forwarder: 192.168.7.1
 - zone: youtube.la
+  type: Forwarder
+  forwarder: 192.168.7.1
+- zone: youtube.li
   type: Forwarder
   forwarder: 192.168.7.1
 - zone: youtube.lk
@@ -502,6 +538,9 @@
 - zone: youtube.vn
   type: Forwarder
   forwarder: 192.168.7.1
+- zone: youtubebrandcast.com
+  type: Forwarder
+  forwarder: 192.168.7.1
 - zone: youtubeeducation.com
   type: Forwarder
   forwarder: 192.168.7.1
@@ -539,6 +578,12 @@
   type: Forwarder
   forwarder: 192.168.7.1
 - zone: youtubemobilesupport.com
+  type: Forwarder
+  forwarder: 192.168.7.1
+- zone: youtubemusic.com
+  type: Forwarder
+  forwarder: 192.168.7.1
+- zone: youtubetv.com
   type: Forwarder
   forwarder: 192.168.7.1
 - zone: yt.be
